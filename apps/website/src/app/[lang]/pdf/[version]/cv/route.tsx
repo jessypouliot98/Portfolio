@@ -1,7 +1,7 @@
 import ReactPDF from "@react-pdf/renderer";
 import { NextRequest } from "next/server";
 import { en } from "@repo/cv/src/translations/en";
-import { CvPageB } from "@repo/cv/src/pages/CvPageB/CvPageB";
+import { CvPageA } from "@repo/cv/src/pages/CvPageA/CvPageA";
 import { registerFonts } from "@repo/cv/src/utils/registerFonts";
 import { translateVersion } from "@repo/cv/src/translations/utils";
 
@@ -29,7 +29,7 @@ export async function GET(
 
 
   const pdfStream = await ReactPDF.renderToStream(
-    <CvPageB
+    <CvPageA
       t={t}
       version={version}
     />

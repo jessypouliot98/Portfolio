@@ -1,4 +1,4 @@
-import { CvTranslation } from "../translations/types";
+import { Translation } from "../translations/types";
 import { SectionTitle } from "../components/SectionTitle";
 import { View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
@@ -7,7 +7,7 @@ import { Section } from "../components/Section";
 import { BulletList } from "../components/BulletList";
 
 export type PartExperienceAProps = {
-  t: CvTranslation;
+  t: Translation;
 }
 
 export function PartExperienceA({ t }: PartExperienceAProps) {
@@ -15,21 +15,16 @@ export function PartExperienceA({ t }: PartExperienceAProps) {
     <Section>
       <SectionTitle>{t.experience.title}</SectionTitle>
       <View style={tw("gap-2")}>
-        {t.experience.job.map((job, i) => (
+        {t.experience.items.map((job, i) => (
           <ExperienceCard
             key={i}
-            stackType={job.stackType}
             stack={job.stack}
             job={job.title}
             company={job.company}
             location={job.location}
             from={job.from}
             to={job.to}
-            Details={(
-              <BulletList
-                content={job.content}
-              />
-            )}
+            Details={job.content?.length ? <BulletList content={job.content} /> : undefined}
           />
         ))}
       </View>

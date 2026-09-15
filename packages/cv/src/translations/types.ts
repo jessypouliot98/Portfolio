@@ -39,14 +39,14 @@ export type PositionType = "full-time" | "contract";
 
 export type Experience = {
   title: string;
-  stack: string[];
+  stack?: string[];
   company: string;
-  location: string;
-  locationType: LocationType;
-  from: string;
-  to: string;
-  positionType: PositionType;
-  content: DetailsText;
+  location?: string;
+  locationType?: LocationType;
+  from?: string;
+  to?: string;
+  positionType?: PositionType;
+  content?: DetailsText;
 }
 
 export type Translation = {
