@@ -4,7 +4,8 @@ import {review} from "../../../../lib/review";
 import {renderPdf} from "../../../../lib/pdf";
 export const runtime="nodejs";
 export async function GET(request:Request,{params}:{params:Promise<{id:string}>}) {
-  const {run,context,revision}=await review((await params).id);
+  const {run,context,revision,contextChanged}=await review((await params).id);
+  if (contextChanged) return new Response("Regenerate against current context first",{status:409});
   const query = new URL(request.url).searchParams;
   const conflict = revisionConflict(query, revision);
   if (conflict) return conflict;

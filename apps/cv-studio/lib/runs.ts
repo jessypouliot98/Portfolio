@@ -39,10 +39,10 @@ export async function freezeLegacyApproval(run:Run,context:Context) {
 export function revisionTemplate(previous:string, regenerated:boolean) {
   return regenerated ? templateVersion : previous;
 }
-export async function revise(run:Run, draft:Draft, approval?:Context, regenerated=false) {
+export async function revise(run:Run, draft:Draft, approval?:Context, regeneratedContextHash?:string) {
   const db = sql();
   const snapshot=approval ? approvalSnapshot(draft,approval) : null;
-  const rows = await db`UPDATE runs SET template_version=${revisionTemplate(run.template_version,regenerated)},layout_id=${draft.selection?.layoutId ?? "classic"},layout_reason=${draft.selection?.rationale ?? ""},fell_back=${draft.fellBack ?? false},draft_json=${db.json(draft)},approval_snapshot=${snapshot?db.json(snapshot):null},status=${approval?"approved":"draft"},
-    approved_at=${approval?new Date():null} WHERE id=${run.id} AND template_version=${run.template_version} AND draft_json=${db.json(run.draft_json)} AND status='draft' RETURNING id`;
+  const rows = await db`UPDATE runs SET context_hash=${regeneratedContextHash ?? run.context_hash},template_version=${revisionTemplate(run.template_version,regeneratedContextHash!==undefined)},layout_id=${draft.selection?.layoutId ?? "classic"},layout_reason=${draft.selection?.rationale ?? ""},fell_back=${draft.fellBack ?? false},draft_json=${db.json(draft)},approval_snapshot=${snapshot?db.json(snapshot):null},status=${approval?"approved":"draft"},
+    approved_at=${approval?new Date():null} WHERE id=${run.id} AND context_hash=${run.context_hash} AND template_version=${run.template_version} AND draft_json=${db.json(run.draft_json)} AND status='draft' RETURNING id`;
   if (!rows.length) throw Error("Run changed. Reload before continuing.");
 }
