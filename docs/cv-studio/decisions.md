@@ -10,3 +10,7 @@ URL import accepts public HTTPS HTML only. Redirects and inaccessible pages fall
 
 Apply numbered migrations in order. Approval snapshots include cited public facts so evidence review also works offline. The first read of a legacy approval backfills its snapshot from context bytes matching its stored hash. Later reads use the stored snapshot.
 The immutable baseline is the first generation for a run, including after regeneration. Older rows have an unknown baseline and display no edit markers.
+
+Run `npm run migrate -w cv-studio` against the private database. The runner serializes migrations, records filenames in schema_migrations and rolls back the batch on failure. Earlier manually applied migrations can be replayed on the first tracked run. Approval snapshots remain nullable for legacy approvals. First access backfills them only when the original context hash matches.
+
+Regeneration stores the context hash and template version used for verification. Changed context leaves draft text available for inspection. Legacy renderers retain their original slot order. Evidence checks fold ordinary words while comparing acronym and numeric tokens exactly. Generated requirement quotes must cover at least eight characters with whole-word boundaries.

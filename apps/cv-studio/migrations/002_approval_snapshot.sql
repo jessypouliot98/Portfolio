@@ -1,1 +1,1 @@
-ALTER TABLE runs ADD COLUMN approval_snapshot jsonb, ADD COLUMN layout_id text NOT NULL DEFAULT 'classic';
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS approval_snapshot jsonb, ADD COLUMN IF NOT EXISTS layout_id text NOT NULL DEFAULT 'classic';

@@ -1,4 +1,4 @@
-CREATE TABLE runs (
+CREATE TABLE IF NOT EXISTS runs (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   created_at timestamptz NOT NULL DEFAULT now(),
   posting_text text NOT NULL,

@@ -1,1 +1,1 @@
-ALTER TABLE runs ADD COLUMN layout_reason text NOT NULL DEFAULT '', ADD COLUMN fell_back boolean NOT NULL DEFAULT false;
+ALTER TABLE runs ADD COLUMN IF NOT EXISTS layout_reason text NOT NULL DEFAULT '', ADD COLUMN IF NOT EXISTS fell_back boolean NOT NULL DEFAULT false;
