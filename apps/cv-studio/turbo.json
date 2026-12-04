@@ -1,0 +1,1 @@
+{"extends":["//"],"tasks":{"build":{"passThroughEnv":["CV_STUDIO_PASSWORD","CV_CONTEXT_PATH","DATABASE_URL","ANTHROPIC_MODEL","ANTHROPIC_API_KEY"]}}}
