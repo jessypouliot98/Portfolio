@@ -26,5 +26,5 @@ export function renderPdf(context:Context,draft:Draft) {
   </Page></Document>);
 }
 export async function layoutIssues(context:Context,draft:Draft) {
-  return verifyLayout(await renderPdf(context,draft), [context.identity.name,context.identity.contact,...publicLines(context,draft).flatMap(b=>[b.kind.toUpperCase(),...b.items.flat()])]);
+  return verifyLayout(await renderPdf(context,draft), [context.identity.name,context.identity.contact,...publicLines(context,draft).flatMap(b=>[{samePage:[b.kind.toUpperCase(),...(b.items[0] ?? [])]},...b.items.slice(1).flat()])]);
 }
