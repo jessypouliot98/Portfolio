@@ -3,15 +3,15 @@ import { get } from "node:https";
 import ipaddr from "ipaddr.js";
 import { load } from "cheerio";
 
-export async function importPosting(source:string) {
+export async function importPosting(source:string, resolve:(host:string)=>Promise<{address:string;family:number}[]>=host=>lookup(host,{all:true}), requestHttps=get) {
   const url=new URL(source);
   if (url.protocol!=="https:" || url.username || url.password || url.port) throw Error("Use a public HTTPS URL");
   const host=url.hostname.replace(/^\[|\]$/g,"");
-  const addresses=await lookup(host,{all:true});
+  const addresses=await resolve(host);
   if (!addresses.length || addresses.some(a=>ipaddr.process(a.address).range()!=="unicast")) throw Error("Public hosts only");
   const address=addresses[0];
   const html=await new Promise<string>((resolve,reject)=>{
-    const request=get(url,{agent:false,family:address.family,lookup:(_host,_options,cb)=>cb(null,address.address,address.family),
+    const request=requestHttps(url,{agent:false,family:address.family,lookup:(_host,_options,cb)=>cb(null,address.address,address.family),
       signal:AbortSignal.timeout(6000)},response=>{
       if (response.statusCode!==200 || !response.headers["content-type"]?.includes("text/html")) {
         response.destroy(); reject(Error("Paste the posting"));return;
