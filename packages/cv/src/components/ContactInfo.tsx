@@ -1,3 +1,4 @@
+import React from "react";
 import { View, Text, Link } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
 

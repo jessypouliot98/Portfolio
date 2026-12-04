@@ -1,3 +1,4 @@
+import React from "react";
 import type { CvDocument } from "../document";
 import { tw } from "../utils/tailwind";
 import { ContactInfo } from "../components/ContactInfo";

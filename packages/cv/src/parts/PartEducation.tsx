@@ -1,3 +1,4 @@
+import React from "react";
 import { SectionTitle } from "../components/SectionTitle";
 import { View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";

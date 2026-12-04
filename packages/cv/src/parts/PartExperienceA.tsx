@@ -1,3 +1,4 @@
+import React from "react";
 import type { CvDocument } from "../document";
 import { SectionTitle } from "../components/SectionTitle";
 import { View } from "@react-pdf/renderer";

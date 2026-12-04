@@ -1,3 +1,5 @@
+import React from "react";
+import {SectionTitle} from "../../components/SectionTitle";
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import { tw } from "../../utils/tailwind";
 import { PartContact } from "../../parts/PartContact";
@@ -11,9 +13,18 @@ import { PartLanguages } from "../../parts/PartLanguages";
 
 export type CvPageAProps = {
   t: CvDocument;
+  studio?: {main:string[];aside:string[]};
 }
 
-export function CvPageA({ t }: CvPageAProps) {
+export function CvPageA({ t, studio }: CvPageAProps) {
+  const parts:Record<string,React.ReactNode> = studio ? {
+    experience:<PartExperienceA data={t.experience}/>, projects:<PartPortfolio data={t.portfolio}/>,
+    education:<PartEducation data={t.education}/>, skills:<PartTechnologies data={t.technologies}/>,
+    languages:<PartLanguages data={t.languages}/>, strengths:<PartStrengths data={t.strengths}/>,
+    summary:<View><SectionTitle>Summary</SectionTitle><Text style={tw("text-xs")}>{t.presentation}</Text></View>,
+    interests:<View><SectionTitle>Interests</SectionTitle>{t.interests.map((line,i)=><Text key={i} style={tw("text-xs")}>{line}</Text>)}</View>
+  } : {};
+  const column=(kinds:string[])=>kinds.map(kind=><View key={kind}>{parts[kind]}</View>);
   return (
     <Document>
       <Page
@@ -29,14 +40,17 @@ export function CvPageA({ t }: CvPageAProps) {
               {t.subtitle}
             </Text>
           </View>
-          <View style={tw("w-8/12 px-2")}>
+          {!studio && <View style={tw("w-8/12 px-2")}>
             <Text style={tw("text-xs leading-normal text-justify")}>
               {t.presentation}
             </Text>
-          </View>
+          </View>}
           <PartContact data={t.contact}/>
         </View>
-        <View style={tw("flex flex-row flex-1 gap-3")}>
+        {studio ? <View style={tw("flex-row gap-3")}>
+          <View style={tw("flex-1")}>{column(studio.main)}</View>
+          {studio.aside.length>0 && <View style={tw("w-4/12")}>{column(studio.aside)}</View>}
+        </View> : <View style={tw("flex flex-row flex-1 gap-3")}>
           {/*Left*/}
           <View style={tw("flex-1")}>
             <PartExperienceA data={t.experience} />
@@ -47,9 +61,9 @@ export function CvPageA({ t }: CvPageAProps) {
             <PartEducation data={t.education} />
             <PartTechnologies data={t.technologies} />
           </View>
-        </View>
+        </View>}
       </Page>
-      <Page
+      {!studio && <Page
         size="LETTER"
         style={tw("font-sans p-3 text-base leading-tight")}
       >
@@ -73,7 +87,7 @@ export function CvPageA({ t }: CvPageAProps) {
             {t.interests.map(interest => <Text key={interest}>{interest}</Text>)}
           </View>
         </View>
-      </Page>
+      </Page>}
     </Document>
   );
 }

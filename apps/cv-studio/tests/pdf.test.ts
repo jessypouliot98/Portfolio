@@ -12,13 +12,10 @@ void test("extreme unbroken content triggers layout review",async()=>assert.ok((
 void test("private posting destinations are rejected before connection",async()=>{await assert.rejects(importPosting("https://127.0.0.1"),/Public hosts/);});
 
 void test("a tall first item pushed past its heading requires layout review",async()=>{
-  const {createElement:h}=await import("react");
-  const {Document,Page,View,Text,renderToStream}=await import("@react-pdf/renderer");
-  const {verifyLayout}=await import("@repo/cv/layout");
-  const stream=await renderToStream(h(Document,{},h(Page,{size:"LETTER",style:{padding:20}},
-    h(View,{style:{height:680}}),h(Text,{},"Experience"),
-    h(View,{wrap:false,style:{height:160}},h(Text,{},"First role")))));
-  assert.deepEqual(await verifyLayout(stream,[{samePage:["Experience","First role"]}]),["Heading and first item span pages."]);
+  const tall=structuredClone(draft);
+  const item=tall.blocks[0].items[0];
+  item.lines=Array.from({length:65},(_,index)=>({...item.lines[0],text:"Documented accessible component "+index+"."}));
+  assert.ok((await layoutIssues(context,tall)).includes("Heading and first item span pages."));
 });
 
 void test("approval snapshot renders with its stored template after source facts change",async()=>{

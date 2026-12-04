@@ -14,3 +14,5 @@ The immutable baseline is the first generation for a run, including after regene
 Run `npm run migrate -w cv-studio` against the private database. The runner serializes migrations, records filenames in schema_migrations and rolls back the batch on failure. Earlier manually applied migrations can be replayed on the first tracked run. Approval snapshots remain nullable for legacy approvals. First access backfills them only when the original context hash matches.
 
 Regeneration stores the context hash and template version used for verification. Changed context leaves draft text available for inspection. Legacy renderers retain their original slot order. Evidence checks fold ordinary words while comparing acronym and numeric tokens exactly. Generated requirement quotes must cover at least eight characters with whole-word boundaries.
+
+Template 3 adapts the saved draft and public snapshot to CvDocument and uses CvPageA with the selected shared sections. Classic uses the portfolio columns. Project-forward uses a single column and leads with projects. Templates 1 and 2 retain their historical PDF components.

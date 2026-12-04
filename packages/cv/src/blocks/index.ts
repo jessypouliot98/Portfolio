@@ -11,7 +11,7 @@ import { languages } from "./languages";
 import { interests } from "./interests";
 
 export const registry = [summary, experience, strengths, projects, skills, education, languages, interests] as const;
-export const templateVersion = "2";
+export const templateVersion = "3";
 const [first, second, ...rest] = registry;
 const block = z.discriminatedUnion("kind", [first.schema, second.schema, ...rest.map(entry => entry.schema)]);
 export const draftSchema = z.strictObject({
