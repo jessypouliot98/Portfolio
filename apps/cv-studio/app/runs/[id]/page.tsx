@@ -1,4 +1,5 @@
 import "./review.css";
+import {layouts,chooseLayout} from "@repo/cv/blocks";
 import {EditableItem,fieldName} from "./editable-item";
 import {revalidatePath} from "next/cache";
 import {review} from "../../../lib/review";
@@ -21,6 +22,12 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     if (action==="approve") {
       if ((await layoutIssues(current.context,edited,current.run.template_version)).length && !form.has("override")) throw Error("Layout override required");
       await revise(current.run,edited,current.context);
+    } else if (action==="layout") {
+      const layout=layouts.find(l=>l.id===form.get("layoutId"));
+      if (!layout || current.run.template_version==="1") throw Error("Layout unavailable");
+      edited.selection=chooseLayout(edited.blocks.map(b=>b.kind),layout.id,"Selected by owner during review.");
+      edited.fellBack=false;
+      await revise(current.run,edited);
     } else if (action==="regenerate") {
       await revise(current.run,await generate(current.context,current.run.posting_text,d=>layoutIssues(current.context,d)));
     } else {
@@ -33,6 +40,8 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     revalidatePath("/runs/"+id);
   }
   return <main className="cv-review"><h1>{draft.role} · {draft.company}</h1><div className="review-grid"><iframe title="CV preview" src={`/runs/${id}/pdf?v=${revision}`} width="100%" height="600"/><div>
+    <p>{run.layout_id} · {run.layout_reason}</p>
+    {run.status==="draft" && run.template_version!=="1" && <form action={update}><label>Layout <select name="layoutId" defaultValue={run.layout_id}>{layouts.map(l=><option key={l.id} value={l.id}>{l.purpose}</option>)}</select></label><button name="action" value="layout">Switch and preview</button></form>}
     <p>{issues.join(" ") || "Layout checks passed."}</p>
     {flags.length>0 && <p>Check wording against evidence: {flags.join(", ")}</p>}
     <h2>Unmatched requirements</h2><ul>{draft.requirements.filter(r=>!matched.has(r.id)).map(r=><li key={r.id}>{r.quote}</li>)}</ul>

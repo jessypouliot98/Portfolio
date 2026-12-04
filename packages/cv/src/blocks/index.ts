@@ -1,3 +1,5 @@
+import {selectionSchema} from "./layouts";
+export * from "./layouts";
 import { z } from "zod";
 import { summary } from "./summary";
 import { experience } from "./experience";
@@ -13,6 +15,8 @@ export const templateVersion = "2";
 const [first, second, ...rest] = registry;
 const block = z.discriminatedUnion("kind", [first.schema, second.schema, ...rest.map(entry => entry.schema)]);
 export const draftSchema = z.strictObject({
+  selection:selectionSchema.optional(),
+  fellBack:z.boolean().optional(),
   company: z.string().min(1).max(100),
   role: z.string().min(1).max(100),
   requirements: z.array(z.strictObject({ id: z.string(), quote: z.string().min(1).max(400) })).max(30),

@@ -22,6 +22,9 @@ void test("valid evidence produces a draft with an unmatched requirement in one 
   ]};
   const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(Response.json({content:[{type:"tool_use",name:"submit_cv",input:draft}]})));
   process.env.ANTHROPIC_API_KEY="mock";process.env.ANTHROPIC_MODEL="mock";
-  assert.deepEqual(await generate(context,"Bilingual",()=>Promise.resolve([])),draft);
+  const {selection,fellBack,...generated}=await generate(context,"Bilingual",()=>Promise.resolve([]));
+  assert.equal(selection?.layoutId,"classic");
+  assert.equal(fellBack,true);
+  assert.deepEqual(generated,draft);
   assert.equal(mock.mock.callCount(),1);
 });
