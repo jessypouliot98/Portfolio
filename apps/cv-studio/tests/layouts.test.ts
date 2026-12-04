@@ -6,7 +6,7 @@ import {createCanvas,loadImage} from "@napi-rs/canvas";
 import {getDocument} from "pdfjs-dist/legacy/build/pdf.mjs";
 import {chooseLayout,layouts,validSelection,type Draft} from "@repo/cv/blocks";
 import {parseContext} from "../lib/context";
-import {layoutIssues,renderPdf} from "../lib/pdf";
+import {layoutIssues,publicLines,renderPdf} from "../lib/pdf";
 
 const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
 const kinds=["experience","projects","skills"] as const;
@@ -18,6 +18,7 @@ for (const layout of layouts) {
     const draft:Draft={selection,company:"Example",role:"Developer",requirements:[],blocks:kinds.map(kind=>({
       kind,items:[{recordId:kind,lines:[{text:"Documented accessible components.",factIds:["sample"],requirementIds:[]}]}]
     }))};
+    if (layout.id==="project-forward") assert.deepEqual(publicLines(fixture,draft,"2").map(block=>block.kind),["projects","experience","skills"]);
     assert.ok(validSelection(selection,[...kinds]));
     assert.equal(validSelection({...selection,layoutId:"missing"},[...kinds]),false);
     assert.equal(validSelection({...selection,placement:[]},[...kinds]),false);
