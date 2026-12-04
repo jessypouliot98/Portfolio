@@ -8,5 +8,5 @@ CV_CONTEXT_PATH accepts an absolute file path or a private HTTPS URL. Keep immut
 
 URL import accepts public HTTPS HTML only. Redirects and inaccessible pages fall back to paste. Review imported text before generation. PDFs are streamed on request. Only PDF verification buffers bytes in memory.
 
-Apply numbered migrations in order. Approval snapshots include cited public facts so evidence review also works offline. Legacy approvals need an explicit snapshot backfill using context bytes matching their stored hash before download.
+Apply numbered migrations in order. Approval snapshots include cited public facts so evidence review also works offline. The first read of a legacy approval backfills its snapshot from context bytes matching its stored hash. Later reads use the stored snapshot.
 The immutable baseline is the first generation for a run, including after regeneration. Older rows have an unknown baseline and display no edit markers.

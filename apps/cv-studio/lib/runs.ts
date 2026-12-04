@@ -23,11 +23,22 @@ export async function getRun(id:string) {
   if (!run) throw Error("Run or template unavailable");
   return run;
 }
-export async function revise(run:Run, draft:Draft, approval?:Context) {
-  const db = sql();
+export function approvalSnapshot(draft:Draft,context:Context) {
   const recordIds=new Set(draft.blocks.flatMap(b=>b.items.map(i=>i.recordId)));
   const factIds=new Set(draft.blocks.flatMap(b=>b.items.flatMap(i=>i.lines.flatMap(l=>l.factIds))));
-  const snapshot=approval ? {identity:approval.identity,records:approval.records.filter(r=>recordIds.has(r.id)),facts:approval.facts.filter(f=>factIds.has(f.id))} : null;
+  return {identity:context.identity,records:context.records.filter(r=>recordIds.has(r.id)),facts:context.facts.filter(f=>factIds.has(f.id))};
+}
+export async function freezeLegacyApproval(run:Run,context:Context) {
+  if (context.hash!==run.context_hash) throw Error("Restore the original context to backfill this approval");
+  const db=sql();
+  const snapshot=approvalSnapshot(run.draft_json,context);
+  await db`UPDATE runs SET approval_snapshot=${db.json(snapshot)}
+    WHERE id=${run.id} AND status='approved' AND approval_snapshot IS NULL`;
+  return snapshot;
+}
+export async function revise(run:Run, draft:Draft, approval?:Context) {
+  const db = sql();
+  const snapshot=approval ? approvalSnapshot(draft,approval) : null;
   const rows = await db`UPDATE runs SET layout_id=${draft.selection?.layoutId ?? "classic"},layout_reason=${draft.selection?.rationale ?? ""},fell_back=${draft.fellBack ?? false},draft_json=${db.json(draft)},approval_snapshot=${snapshot?db.json(snapshot):null},status=${approval?"approved":"draft"},
     approved_at=${approval?new Date():null} WHERE id=${run.id} AND draft_json=${db.json(run.draft_json)} AND status='draft' RETURNING id`;
   if (!rows.length) throw Error("Run changed. Reload before continuing.");
