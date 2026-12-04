@@ -45,7 +45,7 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     <p>{issues.join(" ") || "Layout checks passed."}</p>
     {flags.length>0 && <p>Check wording against evidence: {flags.join(", ")}</p>}
     <h2>Unmatched requirements</h2><ul>{draft.requirements.filter(r=>!matched.has(r.id)).map(r=><li key={r.id}>{r.quote}</li>)}</ul>
-    <form action={update}>{draft.blocks.map((b,bi)=><section key={b.kind}><h2>{b.kind}</h2>{b.items.map((item,ii)=><EditableItem key={ii} item={item} context={context} bi={bi} ii={ii} readOnly={run.status==="approved"} original={run.generated_json?.blocks.find(block=>block.kind===b.kind)?.items.find(original=>original.recordId===item.recordId)}/>)}</section>)}
+    <form action={update}>{draft.blocks.map((b,bi)=><section key={b.kind}><h2>{b.kind}</h2>{b.items.map((item,ii)=><EditableItem key={ii} item={item} context={context} bi={bi} ii={ii} readOnly={run.status==="approved"} hasBaseline={Boolean(run.generated_json)} original={run.generated_json?.blocks.find(block=>block.kind===b.kind)?.items.find(original=>original.recordId===item.recordId)}/>)}</section>)}
     {run.status==="draft" && <button name="action" value="save">Save edits and update preview</button>}</form>
     {run.status==="draft"?<form action={update}>{issues.length>0 && <label><input type="checkbox" name="override"/>Override layout warnings</label>}
     <button name="action" value="approve">Approve saved preview</button><button name="action" value="regenerate">Regenerate</button></form>:
