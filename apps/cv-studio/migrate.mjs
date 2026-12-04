@@ -1,20 +1,12 @@
-import {readFile,readdir} from "node:fs/promises";
+// Applies pending Drizzle migrations from ./drizzle. Runs on container start and via `npm run migrate`.
+import {drizzle} from "drizzle-orm/postgres-js";
+import {migrate} from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 
 if (!process.env.DATABASE_URL) throw Error("Set DATABASE_URL");
-const db=postgres(process.env.DATABASE_URL,{max:1});
-const directory=new URL("./migrations/",import.meta.url);
+const client = postgres(process.env.DATABASE_URL, {max: 1, onnotice: () => {}});
 try {
-  await db.begin(async tx=>{
-    await tx`SELECT pg_advisory_xact_lock(98260734)`;
-    await tx`CREATE TABLE IF NOT EXISTS schema_migrations (filename text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())`;
-    const applied=new Set((await tx`SELECT filename FROM schema_migrations`).map(row=>row.filename));
-    for (const file of (await readdir(directory)).filter(name=>/^\d+_.*\.sql$/.test(name)).sort()) {
-      if (applied.has(file)) continue;
-      await tx.unsafe(await readFile(new URL(file,directory),"utf8"));
-      await tx`INSERT INTO schema_migrations(filename) VALUES (${file})`;
-    }
-  });
+  await migrate(drizzle(client), {migrationsFolder: new URL("./drizzle", import.meta.url).pathname});
 } finally {
-  await db.end();
+  await client.end();
 }

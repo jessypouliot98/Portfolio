@@ -14,10 +14,11 @@ ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
 WORKDIR /app
 COPY --from=build --chown=node:node /repo/apps/cv-studio/.next/standalone ./
 COPY --from=build --chown=node:node /repo/apps/cv-studio/.next/static ./apps/cv-studio/.next/static
-# Migration runner and its only dependency (postgres has no transitive deps).
+# Migration runner and its dependencies (neither has transitive deps).
 COPY --from=build --chown=node:node /repo/apps/cv-studio/migrate.mjs ./apps/cv-studio/
-COPY --from=build --chown=node:node /repo/apps/cv-studio/migrations ./apps/cv-studio/migrations
+COPY --from=build --chown=node:node /repo/apps/cv-studio/drizzle ./apps/cv-studio/drizzle
 COPY --from=build --chown=node:node /repo/node_modules/postgres ./node_modules/postgres
+COPY --from=build --chown=node:node /repo/node_modules/drizzle-orm ./node_modules/drizzle-orm
 USER node
 WORKDIR /app/apps/cv-studio
 EXPOSE 3000
