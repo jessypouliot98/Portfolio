@@ -1,0 +1,41 @@
+# Self-hosting CV Studio (Docker Compose / TrueNAS)
+
+The stack is two containers: `app` (Next.js, port 3000) and `db` (PostgreSQL 17). Pending migrations run automatically on app start. Generated PDFs are never stored; they are rendered on demand.
+
+## What you provide
+
+| Item | Where |
+|---|---|
+| `context.yaml` (your private profile, see `apps/cv-studio/context.example.yaml`) | Host file mounted read-only at `/config/context.yaml` |
+| Gemini API key and model id | `GEMINI_API_KEY`, `GEMINI_MODEL` (no default: pick a current model available to your key) |
+| Studio password (user name is `owner`) | `CV_STUDIO_PASSWORD` |
+| Database password | `POSTGRES_PASSWORD` |
+| Data directory for Postgres | `DATA_DIR` |
+
+Copy `apps/cv-studio/.env.docker.example` to `.env` beside `docker-compose.yml` and fill it in.
+
+## Build the image
+
+From the repository root:
+
+```sh
+docker build -f apps/cv-studio/Dockerfile -t cv-studio:latest .
+```
+
+Or `docker compose up -d --build` from `apps/cv-studio/`.
+
+## TrueNAS SCALE
+
+TrueNAS custom apps can't build from this repository, so give them a ready image. Either:
+
+- push it to a registry (`docker tag cv-studio:latest ghcr.io/<you>/cv-studio:latest && docker push …`) and set `CV_STUDIO_IMAGE` to it, or
+- copy it directly: `docker save cv-studio:latest | ssh <truenas> docker load`.
+
+Then Apps → Discover Apps → Custom App → Install via YAML, paste `apps/cv-studio/docker-compose.yml` with the `build:` section removed, and replace the `${…}` variables with values (or use the app's environment settings). Point `DATA_DIR` and `CONTEXT_FILE` at a dataset, e.g. `/mnt/<pool>/apps/cv-studio/data` and `/mnt/<pool>/apps/cv-studio/context.yaml`. The Postgres data directory must be writable by UID 70 (`postgres` in the Alpine image).
+
+## Notes
+
+- Sign-in is HTTP Basic auth. Keep it on your LAN or VPN, or put it behind a TLS reverse proxy before exposing it.
+- `/healthz` is the only unauthenticated route and returns `ok`.
+- Back up `DATA_DIR/postgres` (or `pg_dump`) and your `context.yaml`.
+- Editing `context.yaml` takes effect on the next request; no restart needed.

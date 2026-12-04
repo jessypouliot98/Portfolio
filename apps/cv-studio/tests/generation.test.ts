@@ -3,13 +3,14 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {parseContext} from "../lib/context";
 import {generate} from "../lib/draft";
-void test("Claude receives public evidence and retries malformed output once", async t=>{
+const gemini=(output:unknown)=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(output)}]}}]});
+void test("Gemini receives public evidence and retries malformed output once", async t=>{
   const fetchMock=t.mock.method(globalThis,"fetch",async (_url:string,init:RequestInit)=>{
-    assert.match(String(init.body),/input_schema/);
+    assert.match(String(init.body),/responseJsonSchema/);
     assert.doesNotMatch(String(init.body),/riley@example/);
-    return Response.json({content:[{type:"tool_use",name:"submit_cv",input:{}}]});
+    return gemini({});
   });
-  process.env.ANTHROPIC_API_KEY="mock";process.env.ANTHROPIC_MODEL="mock";
+  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
   const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
   await assert.rejects(generate(context,"Test posting",()=>Promise.resolve([])));
   assert.equal(fetchMock.mock.callCount(),2);
@@ -20,8 +21,8 @@ void test("valid evidence produces a draft with an unmatched requirement in one 
   const draft={company:"Example",role:"Developer",requirements:[{id:"q1",quote:"Bilingual"}],blocks:[
     {kind:"experience",items:[{recordId:"role-a",lines:[{text:context.facts[0].text,factIds:["role-a.docs"],requirementIds:[]}]}]}
   ]};
-  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(Response.json({content:[{type:"tool_use",name:"submit_cv",input:draft}]})));
-  process.env.ANTHROPIC_API_KEY="mock";process.env.ANTHROPIC_MODEL="mock";
+  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(gemini(draft)));
+  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
   const {selection,fellBack,...generated}=await generate(context,"Bilingual",()=>Promise.resolve([]));
   assert.equal(selection?.layoutId,"classic");
   assert.equal(fellBack,true);
@@ -38,10 +39,8 @@ void test("two layout failures shorten once then select the default layout",asyn
   },blocks:[{kind:"experience",items:[{recordId:"role-a",lines:[
     {text:context.facts[0].text,factIds:["role-a.docs"],requirementIds:[]}
   ]}]}]};
-  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(Response.json({
-    content:[{type:"tool_use",name:"submit_cv",input}]
-  })));
-  process.env.ANTHROPIC_API_KEY="mock";
+  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(gemini(input)));
+  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
   const result=await generate(context,"Developer",draft=>{
     assert.equal(draft.selection?.layoutId,"project-forward");
     return Promise.resolve(["Exceeds two pages."]);
@@ -49,4 +48,12 @@ void test("two layout failures shorten once then select the default layout",asyn
   assert.equal(mock.mock.callCount(),2);
   assert.equal(result.selection?.layoutId,"classic");
   assert.equal(result.fellBack,true);
+});
+
+void test("Gemini HTTP failures are not retried",async t=>{
+  const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
+  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(new Response("quota",{status:429})));
+  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
+  await assert.rejects(generate(context,"Developer",()=>Promise.resolve([])),/status 429/);
+  assert.equal(mock.mock.callCount(),1);
 });

@@ -2,3 +2,7 @@
 *.tsbuildinfo
 .env*
 !.env.example
+!.env.docker.example
+/data
+/context.yaml
+/.env

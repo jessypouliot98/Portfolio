@@ -1,6 +1,6 @@
 # Studio MVP
 
-The Studio uses Claude structured output. Set ANTHROPIC_MODEL to a model available to your account. Only records with publishable evidence and their public facts enter the prompt. Identity and contact stay local. Review flags are heuristics and the owner judges whether evidence supports each claim.
+The Studio uses Gemini structured output (REST generateContent with responseJsonSchema). Set GEMINI_API_KEY and GEMINI_MODEL to a model available to your key; there is no default model so a retired id fails loudly. HTTP and configuration failures are not retried. Only records with publishable evidence and their public facts enter the prompt. Identity and contact stay local. Review flags are heuristics and the owner judges whether evidence supports each claim.
 
 Use Node 22.16+ or Node 24 for PDF verification. Install dependencies at the repository root, copy apps/cv-studio/.env.example to apps/cv-studio/.env.local, set its values and apply the numbered SQL files in apps/cv-studio/migrations in order to the private Postgres database. Run npm run dev -w cv-studio. Sign in with username owner and the configured password over HTTPS in deployment.
 

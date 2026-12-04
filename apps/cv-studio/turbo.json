@@ -1,1 +1,1 @@
-{"extends":["//"],"tasks":{"test":{"env":["UPDATE_CV_SNAPSHOTS"]},"build":{"passThroughEnv":["CV_STUDIO_PASSWORD","CV_CONTEXT_PATH","DATABASE_URL","ANTHROPIC_MODEL","ANTHROPIC_API_KEY"]}}}
+{"extends":["//"],"tasks":{"test":{"env":["UPDATE_CV_SNAPSHOTS"]},"build":{"passThroughEnv":["CV_STUDIO_PASSWORD","CV_CONTEXT_PATH","DATABASE_URL","GEMINI_MODEL","GEMINI_API_KEY"]}}}

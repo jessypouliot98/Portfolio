@@ -1,0 +1,39 @@
+# CV Studio — self-hosted stack (app + PostgreSQL).
+# Usage: copy .env.docker.example to .env next to this file, fill it in, then `docker compose up -d`.
+name: cv-studio
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cv_studio
+      POSTGRES_USER: cv_studio
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - ${DATA_DIR:-./data}/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cv_studio -d cv_studio"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    image: ${CV_STUDIO_IMAGE:-cv-studio:latest}
+    build:
+      context: ../..
+      dockerfile: apps/cv-studio/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${CV_STUDIO_PORT:-3000}:3000"
+    environment:
+      DATABASE_URL: postgres://cv_studio:${POSTGRES_PASSWORD}@db:5432/cv_studio
+      CV_STUDIO_PASSWORD: ${CV_STUDIO_PASSWORD:?set CV_STUDIO_PASSWORD}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?set GEMINI_API_KEY}
+      GEMINI_MODEL: ${GEMINI_MODEL:?set GEMINI_MODEL}
+      CV_CONTEXT_PATH: /config/context.yaml
+    volumes:
+      - ${CONTEXT_FILE:-./context.yaml}:/config/context.yaml:ro
