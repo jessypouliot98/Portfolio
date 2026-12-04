@@ -1,4 +1,4 @@
-import { CvTranslation } from "../translations/types";
+import type { CvDocument } from "../document";
 import { SectionTitle } from "../components/SectionTitle";
 import { View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
@@ -7,15 +7,15 @@ import { BulletList } from "../components/BulletList";
 import { PortfolioCard } from "../components/PortfolioCard";
 
 export type PartPortfolioProps = {
-  t: CvTranslation;
+  data: CvDocument["portfolio"];
 }
 
-export function PartPortfolio({ t }: PartPortfolioProps) {
+export function PartPortfolio({ data }: PartPortfolioProps) {
   return (
     <Section>
-      <SectionTitle>{t.portfolio.title}</SectionTitle>
+      <SectionTitle>{data.title}</SectionTitle>
       <View style={tw("gap-2")}>
-        {t.portfolio.project.map((project, i) => (
+        {data.items.map((project, i) => (
           <PortfolioCard
             key={i}
             title={project.title}

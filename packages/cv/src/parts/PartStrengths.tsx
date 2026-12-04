@@ -3,14 +3,14 @@ import { Text, View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
 import { StrengthCard } from "../components/StrengthCard";
 import { Section } from "../components/Section";
-import { CvTranslation } from "../translations/types";
+import type { CvDocument } from "../document";
 
-export function PartStrengths({ t }: { t: CvTranslation }) {
+export function PartStrengths({ data }: { data: CvDocument["strengths"] }) {
   return (
     <Section>
-      <SectionTitle>{t.strengths.title}</SectionTitle>
+      <SectionTitle>{data.title}</SectionTitle>
       <View style={tw("gap-2")}>
-        {t.strengths.list.map(({ title, description }) => (
+        {data.items.map(({ title, description }) => (
           <StrengthCard
             key={title}
             strength={title}

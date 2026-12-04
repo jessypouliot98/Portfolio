@@ -3,14 +3,14 @@ import { View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
 import { EducationCard } from "../components/EducationCard";
 import { Section } from "../components/Section";
-import { CvTranslation } from "../translations/types";
+import type { CvDocument } from "../document";
 
-export function PartEducation({ t }: { t: CvTranslation }) {
+export function PartEducation({ data }: { data: CvDocument["education"] }) {
   return (
     <Section>
-      <SectionTitle>{t.education.title}</SectionTitle>
+      <SectionTitle>{data.title}</SectionTitle>
       <View style={tw("gap-2")}>
-        {t.education.list.map((education) => (
+        {data.items.map((education) => (
           <EducationCard
             key={education.certification}
             school={education.school}

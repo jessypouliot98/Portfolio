@@ -1,15 +1,15 @@
-import { CvTranslation } from "../translations/types";
+import type { CvDocument } from "../document";
 import { SectionTitle } from "../components/SectionTitle";
 import { Text, View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
 import { Section } from "../components/Section";
 
-export function PartTechnologies({ t }: { t: CvTranslation }) {
+export function PartTechnologies({ data }: { data: CvDocument["technologies"] }) {
   return (
     <Section>
-      <SectionTitle>{t.technologies.title}</SectionTitle>
+      <SectionTitle>{data.title}</SectionTitle>
       <View style={tw("flex-row flex-wrap gap-2")}>
-        {t.technologies.list.map((technology) => (
+        {data.items.map((technology) => (
           <View
             key={technology}
             style={tw("px-1 py-0.5 bg-gray-100 rounded")}
