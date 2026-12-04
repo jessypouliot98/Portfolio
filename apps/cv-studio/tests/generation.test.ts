@@ -3,13 +3,13 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {parseContext} from "../lib/context";
 import {generate} from "../lib/draft";
-void test("Gemini receives public evidence and retries malformed output once", async t=>{
+void test("Claude receives public evidence and retries malformed output once", async t=>{
   const fetchMock=t.mock.method(globalThis,"fetch",async (_url:string,init:RequestInit)=>{
-    assert.match(String(init.body),/responseJsonSchema/);
+    assert.match(String(init.body),/input_schema/);
     assert.doesNotMatch(String(init.body),/riley@example/);
-    return Response.json({candidates:[{content:{parts:[{text:"{}"}]}}]});
+    return Response.json({content:[{type:"tool_use",name:"submit_cv",input:{}}]});
   });
-  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
+  process.env.ANTHROPIC_API_KEY="mock";process.env.ANTHROPIC_MODEL="mock";
   const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
   await assert.rejects(generate(context,"Test posting",()=>Promise.resolve([])));
   assert.equal(fetchMock.mock.callCount(),2);
@@ -20,8 +20,8 @@ void test("valid evidence produces a draft with an unmatched requirement in one 
   const draft={company:"Example",role:"Developer",requirements:[{id:"q1",quote:"Bilingual"}],blocks:[
     {kind:"experience",items:[{recordId:"role-a",lines:[{text:context.facts[0].text,factIds:["role-a.docs"],requirementIds:[]}]}]}
   ]};
-  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(Response.json({candidates:[{content:{parts:[{text:JSON.stringify(draft)}]}}]})));
-  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
+  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(Response.json({content:[{type:"tool_use",name:"submit_cv",input:draft}]})));
+  process.env.ANTHROPIC_API_KEY="mock";process.env.ANTHROPIC_MODEL="mock";
   assert.deepEqual(await generate(context,"Bilingual",()=>Promise.resolve([])),draft);
   assert.equal(mock.mock.callCount(),1);
 });
