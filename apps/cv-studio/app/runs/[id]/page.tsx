@@ -43,6 +43,7 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     <p>{run.layout_id} · {run.layout_reason}</p>
     {run.status==="draft" && run.template_version!=="1" && <form action={update}><label>Layout <select name="layoutId" defaultValue={run.layout_id}>{layouts.map(l=><option key={l.id} value={l.id}>{l.purpose}</option>)}</select></label><button name="action" value="layout">Switch and preview</button></form>}
     <p>{issues.join(" ") || "Layout checks passed."}</p>
+    <p>The wording check compares numbers, acronyms and capitalized words with cited facts. Review each claim for meaning and accuracy.</p>
     {flags.length>0 && <p>Check wording against evidence: {flags.join(", ")}</p>}
     <h2>Unmatched requirements</h2><ul>{draft.requirements.filter(r=>!matched.has(r.id)).map(r=><li key={r.id}>{r.quote}</li>)}</ul>
     <form action={update}>{draft.blocks.map((b,bi)=><section key={b.kind}><h2>{b.kind}</h2>{b.items.map((item,ii)=><EditableItem key={ii} item={item} context={context} bi={bi} ii={ii} readOnly={run.status==="approved"} hasBaseline={Boolean(run.generated_json)} original={run.generated_json?.blocks.find(block=>block.kind===b.kind)?.items.find(original=>original.recordId===item.recordId)}/>)}</section>)}

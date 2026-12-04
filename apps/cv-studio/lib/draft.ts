@@ -6,8 +6,9 @@ import type {Context} from "./context";
 export function unsupportedTokens(claim: string, evidence: string) {
   const pattern = /\d+(?:[.,]\d+)*(?:%|\p{L}+)?|\p{L}[\p{L}\p{M}'’-]*/gu;
   const supported = new Set(evidence.match(pattern) ?? []);
+  const words = new Set([...supported].map(token => token.toLowerCase()));
   return (claim.match(pattern) ?? []).filter(token =>
-    /^[\d\p{Lu}]/u.test(token) && !supported.has(token));
+    /^[\d\p{Lu}]/u.test(token) && (/^\d|^\p{Lu}{2,}$/u.test(token) ? !supported.has(token) : !words.has(token.toLowerCase())));
 }
 
 export function validateDraft(input:unknown, context:Context, posting:string) {
