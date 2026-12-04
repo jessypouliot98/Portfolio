@@ -11,10 +11,14 @@ export async function verifyLayout(stream:NodeJS.ReadableStream, expectedLines:(
     for (let i=1;i<=pdf.numPages;i++) {
       let text="";
       const page=await pdf.getPage(i);
-      for (const item of (await page.getTextContent()).items) if ("str" in item) {
+      const content=await page.getTextContent();
+      for (const item of content.items) if ("str" in item) {
         text+=item.str;
         const [x,y]=item.transform.slice(4);
-        if (x<0 || y<0 || x+item.width>(page.view[2] ?? 0)+1 || y+item.height>(page.view[3] ?? 0)) issues.push("Text exceeds page bounds.");
+        const font=content.styles[item.fontName];
+        const bottom=y+item.height*(font?.descent ?? -0.2);
+        const top=y+item.height*(font?.ascent ?? 0.8);
+        if (x<page.view[0]-1 || bottom<page.view[1]-1 || x+item.width>page.view[2]+1 || top>page.view[3]+1) issues.push("Text exceeds page bounds.");
       }
       pages.push(text);
     }
