@@ -27,5 +27,5 @@ void test("approval snapshot renders with its stored template after source facts
   assert.equal(frozen.records.length,1);
   assert.equal(frozen.records[0].label,context.records[0].label);
   const snapshotContext={...frozen,schemaVersion:1,hash:context.hash,voice:""};
-  for(const version of ["1","2"]) assert.deepEqual(await layoutIssues(snapshotContext,draft,version),[]);
+  for(const version of ["1","2","3"]) assert.deepEqual(await layoutIssues(snapshotContext,draft,version),[]);
 });
