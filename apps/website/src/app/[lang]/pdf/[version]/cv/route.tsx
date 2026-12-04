@@ -1,9 +1,7 @@
+import { en, CvPageB, translateVersion } from "@repo/cv/portfolio";
+import { registerFonts } from "@repo/cv";
 import ReactPDF from "@react-pdf/renderer";
 import { NextRequest } from "next/server";
-import { en } from "@repo/cv/src/translations/en";
-import { CvPageB } from "@repo/cv/src/pages/CvPageB/CvPageB";
-import { registerFonts } from "@repo/cv/src/utils/registerFonts";
-import { translateVersion } from "@repo/cv/src/translations/utils";
 
 type Params = {
   lang: string;

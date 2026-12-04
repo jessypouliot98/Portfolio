@@ -19,5 +19,9 @@
     "@repo/config-typescript": "*",
     "@types/react": "^19",
     "typescript": "*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./portfolio": "./src/portfolio.ts"
   }
 }
