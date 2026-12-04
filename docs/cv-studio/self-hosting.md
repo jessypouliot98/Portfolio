@@ -26,10 +26,14 @@ Or `docker compose up -d --build` from `apps/cv-studio/`.
 
 ## TrueNAS SCALE
 
-TrueNAS custom apps can't build from this repository, so give them a ready image. Either:
+TrueNAS custom apps can't build from this repository, so they pull a ready image. The `CV Studio image` GitHub Action publishes one on every push to `main` that touches the studio:
 
-- push it to a registry (`docker tag cv-studio:latest ghcr.io/<you>/cv-studio:latest && docker push …`) and set `CV_STUDIO_IMAGE` to it, or
-- copy it directly: `docker save cv-studio:latest | ssh <truenas> docker load`.
+- `ghcr.io/jessypouliot98/cv-studio:latest` (newest `main`)
+- `ghcr.io/jessypouliot98/cv-studio:sha-<commit>` (pin a specific build)
+
+Set `CV_STUDIO_IMAGE` to one of these. The image is `linux/amd64` and contains no personal data; your context file and secrets are supplied at runtime. To update, pull the new image and redeploy the app in TrueNAS.
+
+Without the registry, copy a local build directly: `docker save cv-studio:latest | ssh <truenas> docker load`.
 
 Then Apps → Discover Apps → Custom App → Install via YAML, paste `apps/cv-studio/docker-compose.yml` with the `build:` section removed, and replace the `${…}` variables with values (or use the app's environment settings). Point `DATA_DIR` and `CONTEXT_FILE` at a dataset, e.g. `/mnt/<pool>/apps/cv-studio/data` and `/mnt/<pool>/apps/cv-studio/context.yaml`. The Postgres data directory must be writable by UID 70 (`postgres` in the Alpine image).
 

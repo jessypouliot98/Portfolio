@@ -5,3 +5,6 @@
 **/*.tsbuildinfo
 .git
 apps/website
+# Private runtime data must never be baked into the image.
+**/context.yaml
+apps/cv-studio/data
