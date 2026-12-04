@@ -25,6 +25,8 @@ void test("valid evidence produces a draft with an unmatched requirement in one 
   const {selection,fellBack,...generated}=await generate(context,"Bilingual",()=>Promise.resolve([]));
   assert.equal(selection?.layoutId,"classic");
   assert.equal(fellBack,true);
+  const matched = new Set(generated.blocks.flatMap(block => block.items.flatMap(item => item.lines.flatMap(line => line.requirementIds))));
+  assert.deepEqual(generated.requirements.filter(requirement => !matched.has(requirement.id)), [{id:"q1",quote:"Bilingual"}]);
   assert.deepEqual(generated,draft);
   assert.equal(mock.mock.callCount(),1);
 });

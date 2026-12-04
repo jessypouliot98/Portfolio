@@ -31,7 +31,10 @@ for (const layout of layouts) {
       const canvas=createCanvas(viewport.width,viewport.height);
       await page.render({canvas:canvas as unknown as HTMLCanvasElement,viewport}).promise;
       const path=new URL("./fixtures/"+layout.id+".png",import.meta.url);
-      if (process.env.UPDATE_CV_SNAPSHOTS==="1") writeFileSync(path,canvas.toBuffer("image/png"));
+      if (process.env.UPDATE_CV_SNAPSHOTS==="1") {
+        writeFileSync(path,canvas.toBuffer("image/png"));
+        return;
+      }
       const expected=createCanvas(canvas.width,canvas.height);
       expected.getContext("2d").drawImage(await loadImage(readFileSync(path)),0,0);
       const pixels=(c:typeof canvas)=>c.getContext("2d").getImageData(0,0,c.width,c.height).data;
