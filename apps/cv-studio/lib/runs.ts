@@ -1,3 +1,4 @@
+import type {Context} from "./context";
 import postgres from "postgres";
 import type { Draft } from "@repo/cv/blocks";
 import { templateVersion } from "@repo/cv/blocks";
@@ -9,7 +10,7 @@ function sql() {
 }
 export interface Run {
   id:string; posting_text:string; source_url:string|null; context_hash:string;
-  draft_json:Draft; status:"draft"|"approved"; template_version:string;
+  approval_snapshot:Pick<Context,"identity"|"records"|"facts">|null; layout_id:string; draft_json:Draft; status:"draft"|"approved"; template_version:string;
 }
 export async function createRun(posting:string, url:string, hash:string, draft:Draft) {
   const db = sql();
@@ -19,12 +20,15 @@ export async function createRun(posting:string, url:string, hash:string, draft:D
 }
 export async function getRun(id:string) {
   const [run] = await sql()<Run[]>`SELECT * FROM runs WHERE id=${id}`;
-  if (!run || run.template_version !== templateVersion) throw Error("Run or template unavailable");
+  if (!run) throw Error("Run or template unavailable");
   return run;
 }
-export async function revise(run:Run, draft:Draft, approve:boolean) {
+export async function revise(run:Run, draft:Draft, approval?:Context) {
   const db = sql();
-  const rows = await db`UPDATE runs SET draft_json=${db.json(draft)},status=${approve?"approved":"draft"},
-    approved_at=${approve?new Date():null} WHERE id=${run.id} AND draft_json=${db.json(run.draft_json)} AND status='draft' RETURNING id`;
+  const recordIds=new Set(draft.blocks.flatMap(b=>b.items.map(i=>i.recordId)));
+  const factIds=new Set(draft.blocks.flatMap(b=>b.items.flatMap(i=>i.lines.flatMap(l=>l.factIds))));
+  const snapshot=approval ? {identity:approval.identity,records:approval.records.filter(r=>recordIds.has(r.id)),facts:approval.facts.filter(f=>factIds.has(f.id))} : null;
+  const rows = await db`UPDATE runs SET draft_json=${db.json(draft)},approval_snapshot=${snapshot?db.json(snapshot):null},status=${approval?"approved":"draft"},
+    approved_at=${approval?new Date():null} WHERE id=${run.id} AND draft_json=${db.json(run.draft_json)} AND status='draft' RETURNING id`;
   if (!rows.length) throw Error("Run changed. Reload before continuing.");
 }

@@ -7,3 +7,5 @@ Use Node 22.16+ or Node 24 for PDF verification. Install dependencies at the rep
 CV_CONTEXT_PATH accepts an absolute file path or a private HTTPS URL. Keep immutable copies outside the repository. Reopening a run requires the original context bytes. Draft edits update a single run. Approval freezes that run. Preview and download share a single-column Letter renderer with local Roboto, automatic page breaks and atomic record groups. Keep the public website on its existing template. Bump the template version when changing block limits or rendering and retain the old renderer when supporting historical versions.
 
 URL import accepts public HTTPS HTML only. Redirects and inaccessible pages fall back to paste. Review imported text before generation. PDFs are streamed on request. Only PDF verification buffers bytes in memory.
+
+Apply numbered migrations in order. Approval snapshots include cited public facts so evidence review also works offline. Legacy approvals need an explicit snapshot backfill using context bytes matching their stored hash before download.

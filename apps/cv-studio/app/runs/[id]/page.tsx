@@ -18,15 +18,15 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     const action=form.get("action"), edited=structuredClone(current.run.draft_json);
     if (action==="approve") {
       if ((await layoutIssues(current.context,edited)).length && !form.has("override")) throw Error("Layout override required");
-      await revise(current.run,edited,true);
+      await revise(current.run,edited,current.context);
     } else if (action==="regenerate") {
-      await revise(current.run,await generate(current.context,current.run.posting_text,d=>layoutIssues(current.context,d)),false);
+      await revise(current.run,await generate(current.context,current.run.posting_text,d=>layoutIssues(current.context,d)));
     } else {
       edited.blocks.forEach((b,bi)=>b.items.forEach((i,ii)=>i.lines.forEach((l,li)=>{
         l.text=String(form.get([bi,ii,li].join("-"))??"");
       })));
       validateDraft(edited,current.context,current.run.posting_text);
-      await revise(current.run,edited,false);
+      await revise(current.run,edited);
     }
     revalidatePath("/runs/"+id);
   }
