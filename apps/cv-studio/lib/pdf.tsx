@@ -3,7 +3,7 @@ import {Document,Page,View,Text,renderToStream} from "@react-pdf/renderer";
 import {registerFonts} from "@repo/cv";
 import type {Draft} from "@repo/cv/blocks";
 import type {Context} from "./context";
-import {buffer} from "node:stream/consumers";
+import {verifyLayout} from "@repo/cv/layout";
 
 export function publicLines(context:Context,draft:Draft) {
   return draft.blocks.map(block=>({kind:block.kind,items:block.items.map(item=>{
@@ -26,28 +26,5 @@ export function renderPdf(context:Context,draft:Draft) {
   </Page></Document>);
 }
 export async function layoutIssues(context:Context,draft:Draft) {
-  const {getDocument}=await import("pdfjs-dist/legacy/build/pdf.mjs");
-  const task=getDocument({data:new Uint8Array(await buffer(await renderPdf(context,draft))),useSystemFonts:false});
-  const pdf=await task.promise;
-  try {
-    const issues:string[]=[];
-    if (pdf.numPages>2) issues.push("Exceeds two pages.");
-    let text="";
-    for (let i=1;i<=pdf.numPages;i++) {
-      const page=await pdf.getPage(i);
-      for (const item of (await page.getTextContent()).items) if ("str" in item) {
-        text+=item.str;
-        const [x,y]=item.transform.slice(4);
-        if (x<0 || y<0 || x+item.width>page.view[2]+1 || y>page.view[3]) issues.push("Text exceeds page bounds.");
-      }
-    }
-    const normalize=(s:string)=>s.normalize("NFKC").replace(/\s/g,"");
-    let remaining=normalize(text);
-    for (const line of [context.identity.name,context.identity.contact,...publicLines(context,draft).flatMap(b=>[b.kind.toUpperCase(),...b.items.flat()])]) {
-      const needle=normalize(line), offset=remaining.indexOf(needle);
-      if (offset<0) {issues.push("Missing or reordered text.");break;}
-      remaining=remaining.slice(offset+needle.length);
-    }
-    return [...new Set(issues)];
-  } finally { await task.destroy(); }
+  return verifyLayout(await renderPdf(context,draft), [context.identity.name,context.identity.contact,...publicLines(context,draft).flatMap(b=>[b.kind.toUpperCase(),...b.items.flat()])]);
 }

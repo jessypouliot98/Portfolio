@@ -26,6 +26,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./portfolio": "./src/portfolio.ts",
-    "./blocks": "./src/blocks/index.ts"
+    "./blocks": "./src/blocks/index.ts",
+    "./layout": "./src/layout.ts"
   }
 }
