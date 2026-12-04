@@ -2,6 +2,13 @@ import {blockInstructions,draftSchema,type Draft} from "@repo/cv/blocks";
 import {z} from "zod";
 import type {Context} from "./context";
 
+export function unsupportedTokens(claim: string, evidence: string) {
+  const pattern = /\d+(?:[.,]\d+)*(?:%|\p{L}+)?|\p{L}[\p{L}\p{M}'’-]*/gu;
+  const supported = new Set(evidence.match(pattern) ?? []);
+  return (claim.match(pattern) ?? []).filter(token =>
+    /^[\d\p{Lu}]/u.test(token) && !supported.has(token));
+}
+
 export function validateDraft(input:unknown, context:Context, posting:string) {
   const draft = draftSchema.parse(input);
   const reqs = new Set(draft.requirements.map(r=>r.id));
@@ -19,8 +26,7 @@ export function validateDraft(input:unknown, context:Context, posting:string) {
         return fact.text;
       }).join(" ");
       if (line.requirementIds.some(id=>!reqs.has(id))) throw Error("Unknown requirement");
-      const tokens=line.text.match(/\d+(?:[.,]\d+)*%?|\b[A-Z][a-zA-Z-]+\b/g) ?? [];
-      for (const token of tokens) if (!evidence.includes(token)) flags.push(token);
+      flags.push(...unsupportedTokens(line.text, evidence));
     }
   }
   return {draft,flags:[...new Set(flags)]};
