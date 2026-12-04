@@ -29,7 +29,7 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
       edited.fellBack=false;
       await revise(current.run,edited);
     } else if (action==="regenerate") {
-      await revise(current.run,await generate(current.context,current.run.posting_text,d=>layoutIssues(current.context,d)));
+      await revise(current.run,await generate(current.context,current.run.posting_text,d=>layoutIssues(current.context,d)),undefined,true);
     } else {
       edited.blocks.forEach((b,bi)=>b.items.forEach((i,ii)=>i.lines.forEach((l,li)=>{
         l.text=String(form.get(fieldName(bi,ii,li))??"");
