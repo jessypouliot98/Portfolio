@@ -28,3 +28,23 @@ void test("valid evidence produces a draft with an unmatched requirement in one 
   assert.deepEqual(generated,draft);
   assert.equal(mock.mock.callCount(),1);
 });
+
+void test("two layout failures shorten once then select the default layout",async t=>{
+  const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
+  const input={company:"Example",role:"Developer",requirements:[],selection:{
+    layoutId:"project-forward",rationale:"Prioritize independent work.",placement:[{block:"experience",slot:"body"}]
+  },blocks:[{kind:"experience",items:[{recordId:"role-a",lines:[
+    {text:context.facts[0].text,factIds:["role-a.docs"],requirementIds:[]}
+  ]}]}]};
+  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(Response.json({
+    content:[{type:"tool_use",name:"submit_cv",input}]
+  })));
+  process.env.ANTHROPIC_API_KEY="mock";
+  const result=await generate(context,"Developer",draft=>{
+    assert.equal(draft.selection?.layoutId,"project-forward");
+    return Promise.resolve(["Exceeds two pages."]);
+  });
+  assert.equal(mock.mock.callCount(),2);
+  assert.equal(result.selection?.layoutId,"classic");
+  assert.equal(result.fellBack,true);
+});

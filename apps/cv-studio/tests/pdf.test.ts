@@ -20,3 +20,15 @@ void test("a tall first item pushed past its heading requires layout review",asy
     h(View,{wrap:false,style:{height:160}},h(Text,{},"First role")))));
   assert.deepEqual(await verifyLayout(stream,[{samePage:["Experience","First role"]}]),["Heading and first item span pages."]);
 });
+
+void test("approval snapshot renders with its stored template after source facts change",async()=>{
+  const {approvalSnapshot}=await import("../lib/runs");
+  const source=structuredClone(context);
+  source.records.push({...source.records[0],id:"unused",label:"Unused role"});
+  const frozen=JSON.parse(JSON.stringify(approvalSnapshot(draft,source)));
+  source.records[0].label="Renamed role";
+  assert.equal(frozen.records.length,1);
+  assert.equal(frozen.records[0].label,context.records[0].label);
+  const snapshotContext={...frozen,schemaVersion:1,hash:context.hash,voice:""};
+  for(const version of ["1","2"]) assert.deepEqual(await layoutIssues(snapshotContext,draft,version),[]);
+});
