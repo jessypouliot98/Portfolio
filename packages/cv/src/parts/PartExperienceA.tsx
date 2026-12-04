@@ -1,4 +1,4 @@
-import { Translation } from "../translations/types";
+import { Experience, ExperienceListItem } from "../translations/types";
 import { SectionTitle } from "../components/SectionTitle";
 import { View } from "@react-pdf/renderer";
 import { tw } from "../utils/tailwind";
@@ -7,21 +7,40 @@ import { Section } from "../components/Section";
 import { BulletList } from "../components/BulletList";
 
 export type PartExperienceAProps = {
-  t: Translation;
+  title: string;
+  jobs: Experience[];
 }
 
-export function PartExperienceA({ t }: PartExperienceAProps) {
+export function splitExperienceItems(items: ExperienceListItem[]): Experience[][] {
+  const pages: Experience[][] = [[]];
+
+  for (const item of items) {
+    if ("contentBreak" in item) {
+      if (pages.at(-1)?.length) {
+        pages.push([]);
+      }
+      continue;
+    }
+
+    pages.at(-1)?.push(item);
+  }
+
+  return pages.filter((page) => page.length > 0);
+}
+
+export function PartExperienceA({ title, jobs }: PartExperienceAProps) {
   return (
     <Section>
-      <SectionTitle>{t.experience.title}</SectionTitle>
+      <SectionTitle>{title}</SectionTitle>
       <View style={tw("gap-2")}>
-        {t.experience.items.map((job, i) => (
+        {jobs.map((job, i) => (
           <ExperienceCard
             key={i}
             stack={job.stack}
             job={job.title}
             company={job.company}
             location={job.location}
+            locationType={job.locationType}
             from={job.from}
             to={job.to}
             Details={job.content?.length ? <BulletList content={job.content} /> : undefined}

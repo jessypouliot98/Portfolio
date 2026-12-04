@@ -49,6 +49,12 @@ export type Experience = {
   content?: DetailsText;
 }
 
+export type ContentBreak = {
+  contentBreak: true;
+}
+
+export type ExperienceListItem = Experience | ContentBreak;
+
 export type Translation = {
   fileName: string;
   fileName_react: string;
@@ -79,6 +85,6 @@ export type Translation = {
   };
   experience: {
     title: string;
-    items: Experience[];
+    items: ExperienceListItem[];
   }
 }

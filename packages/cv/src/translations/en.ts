@@ -4,10 +4,10 @@ export const en = {
   fileName: "CV Jessy Pouliot - Full-Stack (en)",
   fileName_react: "CV Jessy Pouliot - React (en)",
   title: "Jessy Pouliot",
-  subtitle: "Senior Full-Stack Developer",
+  subtitle: "Senior Frontend Developer — React & React Native",
   subtitle_react: "Senior React & React Native Developer",
-  presentation: "",
-  presentation_react: "",
+  presentation: "Frontend engineer specializing in React, React Native, and TypeScript, with full-stack experience designing performant product interfaces and the APIs behind them. Brings end-to-end ownership across UI architecture, state management, performance optimization, and cross-functional delivery in web and mobile products.",
+  presentation_react: "Senior React and React Native engineer focused on fast, resilient, accessible product experiences. Combines frontend depth in TypeScript, state management, and UI architecture with practical full-stack experience across APIs, PostgreSQL, Redis, and developer tooling.",
   contact: {
     items: [
       { type: "email", label: "jessypouliot98@gmail.com", url: "mailto:jessypouliot98@gmail.com" },
@@ -37,25 +37,22 @@ export const en = {
     items: [
       { type: "frontend", label: "React" },
       { type: "frontend", label: "React Native" },
-      { type: "frontend", label: "TailwindCSS" },
+      { type: "frontend", label: "TypeScript" },
+      { type: "frontend", label: "JavaScript" },
+      { type: "frontend", label: "HTML" },
+      { type: "frontend", label: "CSS" },
+      { type: "frontend", label: "Tailwind CSS" },
       { type: "frontend", label: "Radix UI" },
-      // { type: "frontend", label: "HTML" },
-      // { type: "frontend", label: "CSS" },
+      { type: "frontend", label: "Redux" },
+      { type: "frontend", label: "React Query" },
       { type: "backend", label: "Node.js" },
       { type: "backend", label: "Next.js" },
       { type: "backend", label: "tRPC" },
       { type: "backend", label: "PostgreSQL" },
       { type: "backend", label: "Redis" },
       { type: "tools", label: "Docker" },
-      // { type: "tools", label: "Git" },
-      { type: "tools", label: "WebStorm" },
-      { type: "tools", label: "Codex" },
-      { type: "tools", label: "Claude Code" },
-      { type: "tools", label: "MCP" },
       { type: "tools", label: "CI/CD (GitHub Actions)" },
-      { type: "other", label: "TypeScript" },
-      // { type: "other", label: "JavaScript" },
-      { type: "other", label: "PHP" },
+      { type: "other", label: "PHP" }
     ]
   },
   education: {
@@ -77,9 +74,9 @@ export const en = {
   strengths: {
     title: "Strengths",
     items: [
-      { title: "Creative problem-solving", description: "Strong at breaking down ambiguous problems, understanding underlying systems, and making pragmatic engineering decisions." },
-      { title: "Technical curiosity", description: "Continuously explores tools, frameworks, and system behavior in depth to make better architectural and implementation choices." },
-      { title: "End-to-end ownership", description: "Comfortable taking features from discovery through architecture, implementation, delivery, and iteration while improving team workflows along the way." },
+      { title: "UI architecture & performance", description: "Designs maintainable interfaces and systematically resolves rendering, state-management, and usability bottlenecks." },
+      { title: "Cross-functional delivery", description: "Works closely with design, product, and backend partners to turn product requirements into polished web and mobile experiences." },
+      { title: "End-to-end ownership", description: "Comfortable taking features from architecture through delivery, including the frontend, API layer, data, and developer workflows." },
     ]
   },
   experience: {
@@ -95,7 +92,7 @@ export const en = {
           "React",
           "TypeScript",
           "Redux",
-          "Vanilla-CSS",
+          "Vanilla CSS",
           "React Query"
         ]
       },
@@ -146,6 +143,7 @@ export const en = {
           { text: "Built and optimized PostgreSQL- and Redis-backed APIs, supporting CRUD, processed queries, and keyset pagination; improved performance through query plan analysis, indexing, SQL function optimization, and query preprocessing" }
         ]
       },
+      { contentBreak: true },
       {
         title: "Frontend Developer",
         company: "RenoRun",
