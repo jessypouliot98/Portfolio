@@ -36,6 +36,7 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     <h2>Unmatched requirements</h2><ul>{draft.requirements.filter(r=>!matched.has(r.id)).map(r=><li key={r.id}>{r.quote}</li>)}</ul>
     <form action={update}>{draft.blocks.map((b,bi)=><section key={b.kind}><h2>{b.kind}</h2>{b.items.map((item,ii)=><fieldset key={ii}><legend>{context.records.find(r=>r.id===item.recordId)?.label}</legend>
     {item.lines.map((l,li)=><div key={li}><textarea aria-label="CV line" name={[bi,ii,li].join("-")} defaultValue={l.text} readOnly={run.status==="approved"} style={{width:"100%"}}/>
+    {run.generated_json && run.generated_json.blocks.find(block=>block.kind===b.kind)?.items.find(original=>original.recordId===item.recordId)?.lines[li]?.text!==l.text && <small>Edited since generation</small>}
     {l.factIds.map(fid=><p key={fid}><strong>{fid}</strong> {context.facts.find(f=>f.id===fid)?.text}</p>)}</div>)}</fieldset>)}</section>)}
     {run.status==="draft" && <button name="action" value="save">Save edits and update preview</button>}</form>
     {run.status==="draft"?<form action={update}>{issues.length>0 && <label><input type="checkbox" name="override"/>Override layout warnings</label>}

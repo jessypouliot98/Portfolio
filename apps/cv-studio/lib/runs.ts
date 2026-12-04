@@ -10,12 +10,12 @@ function sql() {
 }
 export interface Run {
   id:string; posting_text:string; source_url:string|null; context_hash:string;
-  approval_snapshot:Pick<Context,"identity"|"records"|"facts">|null; layout_id:string; draft_json:Draft; status:"draft"|"approved"; template_version:string;
+  approval_snapshot:Pick<Context,"identity"|"records"|"facts">|null; layout_id:string; generated_json:Draft|null; draft_json:Draft; status:"draft"|"approved"; template_version:string;
 }
 export async function createRun(posting:string, url:string, hash:string, draft:Draft) {
   const db = sql();
-  const [row] = await db<{id:string}[]>`INSERT INTO runs(posting_text,source_url,context_hash,draft_json,status,template_version)
-    VALUES (${posting},${url || null},${hash},${db.json(draft)},'draft',${templateVersion}) RETURNING id`;
+  const [row] = await db<{id:string}[]>`INSERT INTO runs(posting_text,source_url,context_hash,draft_json,generated_json,status,template_version)
+    VALUES (${posting},${url || null},${hash},${db.json(draft)},${db.json(draft)},'draft',${templateVersion}) RETURNING id`;
   return row.id;
 }
 export async function getRun(id:string) {
