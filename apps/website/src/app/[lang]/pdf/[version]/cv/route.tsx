@@ -1,3 +1,5 @@
+import React from "react";
+
 import { en, CvPageB, translateVersion } from "@repo/cv/portfolio";
 import { registerFonts } from "@repo/cv";
 import ReactPDF from "@react-pdf/renderer";

@@ -1,3 +1,5 @@
+import React from "react";
+
 import { Document, Link, Page, Text, View } from "@react-pdf/renderer";
 import { tw } from "../../utils/tailwind";
 import { translateVersion } from "../../translations/utils";
