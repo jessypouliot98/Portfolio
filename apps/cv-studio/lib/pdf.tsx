@@ -1,8 +1,6 @@
-import React from "react";
-import {Document,Page,View,Text,renderToStream} from "@react-pdf/renderer";
-import {registerFonts} from "@repo/cv";
-import {templateVersion,type Draft} from "@repo/cv/blocks";
 import type {Context} from "./context";
+import {renderStudioV1,renderStudioV2} from "@repo/cv";
+import {templateVersion,type Draft} from "@repo/cv/blocks";
 import {verifyLayout} from "@repo/cv/layout";
 
 export function publicLines(context:Context,draft:Draft) {
@@ -12,25 +10,12 @@ export function publicLines(context:Context,draft:Draft) {
     return [record.label,record.company,record.dates,record.link,...item.lines.map(l=>l.text)].filter((line):line is string=>Boolean(line));
   })}));
 }
-function renderClassic(context:Context,draft:Draft) {
-  registerFonts();
-  return renderToStream(<Document><Page size="LETTER" style={{padding:38,fontFamily:"Roboto",fontSize:10,lineHeight:1.35}}>
-    <Text style={{fontSize:22,fontWeight:700}}>{context.identity.name}</Text>
-    <Text>{context.identity.contact}</Text>
-    {publicLines(context,draft).map(b=><View key={b.kind}>
-      <Text minPresenceAhead={32} style={{marginTop:12,fontSize:14,fontWeight:700}}>{b.kind.toUpperCase()}</Text>
-      {b.items.map((lines,i)=><View wrap={false} key={i} style={{marginTop:5}}>
-        {lines.map((line,j)=><Text key={j} style={{fontWeight:j===0?500:400}}>{line}</Text>)}
-      </View>)}
-    </View>)}
-  </Page></Document>);
-}
-const renderers:Record<string,typeof renderClassic>={[templateVersion]:renderClassic};
+const renderers:Record<string,typeof renderStudioV1>={"1":renderStudioV1,"2":renderStudioV2};
 export function renderPdf(context:Context,draft:Draft,version:string=templateVersion) {
   const renderer=renderers[version];
   if (!renderer) throw Error("Unknown PDF template version");
-  return renderer(context,draft);
+  return renderer(context.identity,publicLines(context,draft));
 }
-export async function layoutIssues(context:Context,draft:Draft) {
-  return verifyLayout(await renderPdf(context,draft), [context.identity.name,context.identity.contact,...publicLines(context,draft).flatMap(b=>[{samePage:[b.kind.toUpperCase(),...(b.items[0] ?? [])]},...b.items.slice(1).flat()])]);
+export async function layoutIssues(context:Context,draft:Draft,version=templateVersion) {
+  return verifyLayout(await renderPdf(context,draft,version), [context.identity.name,context.identity.contact,...publicLines(context,draft).flatMap(b=>[{samePage:[b.kind.toUpperCase(),...(b.items[0] ?? [])]},...b.items.slice(1).flat()])]);
 }

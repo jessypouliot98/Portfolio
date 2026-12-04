@@ -11,7 +11,7 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
   const {id}=await params;
   const {run,context,revision}=await review(id);
   const {draft,flags}=validateDraft(run.draft_json,context,run.posting_text);
-  const issues=await layoutIssues(context,draft);
+  const issues=await layoutIssues(context,draft,run.template_version);
   const matched=new Set(draft.blocks.flatMap(b=>b.items.flatMap(i=>i.lines.flatMap(l=>l.requirementIds))));
   async function update(form:FormData) {
     "use server";
@@ -19,7 +19,7 @@ export default async function ReviewPage({params}:{params:Promise<{id:string}>})
     if (current.revision!==revision || current.run.status!=="draft") throw Error("Reload the current draft");
     const action=form.get("action"), edited=structuredClone(current.run.draft_json);
     if (action==="approve") {
-      if ((await layoutIssues(current.context,edited)).length && !form.has("override")) throw Error("Layout override required");
+      if ((await layoutIssues(current.context,edited,current.run.template_version)).length && !form.has("override")) throw Error("Layout override required");
       await revise(current.run,edited,current.context);
     } else if (action==="regenerate") {
       await revise(current.run,await generate(current.context,current.run.posting_text,d=>layoutIssues(current.context,d)));
