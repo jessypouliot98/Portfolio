@@ -1,7 +1,7 @@
 import { Font } from "@react-pdf/renderer";
-import { createRequire } from "node:module";
+import Module from "node:module";
 
-const resolve = createRequire(import.meta.url).resolve;
+const resolve = Module.createRequire(process.cwd() + "/package.json").resolve;
 let registered = false;
 
 export function registerFonts() {

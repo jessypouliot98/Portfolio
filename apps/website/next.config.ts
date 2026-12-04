@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 import toolbarPlugin from "@vercel/toolbar/plugins/next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { "/**": ["../../node_modules/@fontsource/roboto/files/roboto-latin-*.woff"] },
   typescript: {
     ignoreBuildErrors: true,
   },
