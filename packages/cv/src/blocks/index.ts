@@ -19,6 +19,4 @@ export const draftSchema = z.strictObject({
   blocks: z.array(block).min(1).max(registry.length),
 });
 export type Draft = z.infer<typeof draftSchema>;
-export const blockInstructions = registry.map(b =>
-  `${b.kind}: ${b.guidance} Maximum ${b.items} items, ${b.lines} lines per item, ${b.characters} characters per line.`
-).join("\n");
+export const blockInstructions = registry.map(entry => JSON.stringify(entry, (key,value) => key === "schema" ? undefined : value)).join("\n");
