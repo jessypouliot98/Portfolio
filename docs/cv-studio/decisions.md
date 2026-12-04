@@ -1,0 +1,9 @@
+# Studio MVP
+
+The Studio uses Gemini structured output. Set GEMINI_MODEL to a model available to your account. Only records with publishable evidence and their public facts enter the prompt. Identity and contact stay local. Review flags are heuristics and the owner judges whether evidence supports each claim.
+
+Use Node 22.16+ or Node 24 for PDF verification. Install dependencies at the repository root, copy apps/cv-studio/.env.example to apps/cv-studio/.env.local, set its values and apply apps/cv-studio/migrations/001_runs.sql to the private Postgres database. Run npm run dev -w cv-studio. Sign in with username owner and the configured password over HTTPS in deployment.
+
+CV_CONTEXT_PATH accepts an absolute file path or a private HTTPS URL. Keep immutable copies outside the repository. Reopening a run requires the original context bytes. Draft edits update a single run. Approval freezes that run. Preview and download share a single-column Letter renderer with local Roboto, automatic page breaks and atomic record groups. Keep the public website on its existing template. Bump the template version when changing block limits or rendering and retain the old renderer when supporting historical versions.
+
+URL import accepts public HTTPS HTML only. Redirects and inaccessible pages fall back to paste. Review imported text before generation. PDFs are streamed on request. Only PDF verification buffers bytes in memory.
