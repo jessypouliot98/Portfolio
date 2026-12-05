@@ -31,7 +31,7 @@ TrueNAS custom apps can't build from this repository, so they pull a ready image
 - `ghcr.io/jessypouliot98/cv-studio:latest` (newest `main`)
 - `ghcr.io/jessypouliot98/cv-studio:sha-<commit>` (pin a specific build)
 
-Set `CV_STUDIO_IMAGE` to one of these. The image is `linux/amd64` and contains no personal data; your context file and secrets are supplied at runtime. To update, pull the new image and redeploy the app in TrueNAS.
+Set `CV_STUDIO_IMAGE` to one of these. GHCR creates new packages as private: after the first publish, either make the package public (GitHub → your profile → Packages → `cv-studio` → Package settings → Change visibility), or log TrueNAS in to `ghcr.io` with a GitHub personal access token that has `read:packages`. The image is `linux/amd64` and contains no personal data; your context file and secrets are supplied at runtime. To update, pull the new image and redeploy the app in TrueNAS.
 
 Without the registry, copy a local build directly: `docker save cv-studio:latest | ssh <truenas> docker load`.
 

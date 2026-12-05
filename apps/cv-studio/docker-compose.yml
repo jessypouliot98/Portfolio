@@ -30,7 +30,12 @@ services:
     ports:
       - "${CV_STUDIO_PORT:-3000}:3000"
     environment:
-      DATABASE_URL: postgres://cv_studio:${POSTGRES_PASSWORD}@db:5432/cv_studio
+      # Separate fields so any password works without URL-encoding.
+      PGHOST: db
+      PGPORT: "5432"
+      PGDATABASE: cv_studio
+      PGUSER: cv_studio
+      PGPASSWORD: ${POSTGRES_PASSWORD}
       CV_STUDIO_PASSWORD: ${CV_STUDIO_PASSWORD:?set CV_STUDIO_PASSWORD}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?set GEMINI_API_KEY}
       GEMINI_MODEL: ${GEMINI_MODEL:?set GEMINI_MODEL}

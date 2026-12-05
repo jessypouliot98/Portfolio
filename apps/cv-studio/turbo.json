@@ -1,1 +1,1 @@
-{"extends":["//"],"tasks":{"test":{"env":["UPDATE_CV_SNAPSHOTS"]},"build":{"passThroughEnv":["CV_STUDIO_PASSWORD","CV_CONTEXT_PATH","DATABASE_URL","GEMINI_MODEL","GEMINI_API_KEY"]}}}
+{"extends":["//"],"tasks":{"test":{"env":["UPDATE_CV_SNAPSHOTS","GEMINI_RETRY_DELAY_MS"]},"build":{"passThroughEnv":["CV_STUDIO_PASSWORD","CV_CONTEXT_PATH","DATABASE_URL","PGHOST","PGPORT","PGDATABASE","PGUSER","PGPASSWORD","GEMINI_MODEL","GEMINI_API_KEY","GEMINI_RETRY_DELAY_MS"]}}}

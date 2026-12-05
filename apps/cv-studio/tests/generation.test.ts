@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {parseContext} from "../lib/context";
-import {generate} from "../lib/draft";
+import {generate,toGeminiSchema} from "../lib/draft";
 const gemini=(output:unknown)=>Response.json({candidates:[{content:{parts:[{text:JSON.stringify(output)}]}}]});
 void test("Gemini receives public evidence and retries malformed output once", async t=>{
   const fetchMock=t.mock.method(globalThis,"fetch",async (_url:string,init:RequestInit)=>{
@@ -56,4 +56,30 @@ void test("Gemini HTTP failures are not retried",async t=>{
   process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
   await assert.rejects(generate(context,"Developer",()=>Promise.resolve([])),/status 429/);
   assert.equal(mock.mock.callCount(),1);
+});
+
+void test("Gemini schema uses one-value enums instead of const",()=>{
+  assert.deepEqual(toGeminiSchema({$schema:"x",properties:{kind:{const:"experience"}},anyOf:[{const:1}]}),
+    {properties:{kind:{enum:["experience"]}},anyOf:[{enum:[1]}]});
+});
+
+void test("a transient Gemini 503 is retried once",async t=>{
+  const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
+  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";process.env.GEMINI_RETRY_DELAY_MS="0";
+  const mock=t.mock.method(globalThis,"fetch",()=>Promise.resolve(new Response("busy",{status:503})));
+  await assert.rejects(generate(context,"Developer",()=>Promise.resolve([])),/status 503/);
+  assert.equal(mock.mock.callCount(),2);
+});
+
+void test("a truncated answer is retried with truncation feedback",async t=>{
+  const context=parseContext(readFileSync(new URL("../context.example.yaml",import.meta.url),"utf8"));
+  process.env.GEMINI_API_KEY="mock";process.env.GEMINI_MODEL="mock";
+  const bodies:string[]=[];
+  t.mock.method(globalThis,"fetch",(_url:string,init:RequestInit)=>{
+    bodies.push(String(init.body));
+    return Promise.resolve(Response.json({candidates:[{finishReason:"MAX_TOKENS",content:{parts:[{text:"{\"comp"}]}}]}));
+  });
+  await assert.rejects(generate(context,"Developer",()=>Promise.resolve([])));
+  assert.equal(bodies.length,2);
+  assert.match(bodies[1],/cut off/);
 });
