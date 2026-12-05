@@ -1,0 +1,10 @@
+.cv-review { max-width: 96rem; margin: auto; padding: 1rem; font-family: system-ui, sans-serif; }
+.review-grid { display: grid; gap: 1.5rem; align-items: start; }
+.review-grid iframe { border: 1px solid #aaa; border-radius: .4rem; }
+.review-grid fieldset { border: 1px solid #bbb; padding: 1rem; margin: .75rem 0; }
+.review-grid textarea { box-sizing: border-box; min-height: 4rem; font: inherit; }
+.review-grid button { margin: .4rem; padding: .5rem .8rem; }
+@media (min-width: 56rem) {
+  .review-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .review-grid iframe { position: sticky; top: 1rem; height: 90vh; }
+}

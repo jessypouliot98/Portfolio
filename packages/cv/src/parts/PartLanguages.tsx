@@ -1,16 +1,17 @@
-import { CvTranslation } from "../translations/types";
+import React from "react";
+import type { CvDocument } from "../document";
 import { SectionTitle } from "../components/SectionTitle";
 import { View } from "@react-pdf/renderer";
 import { LanguageCard } from "../components/LanguageCard";
 import { Section } from "../components/Section";
 import { tw } from "../utils/tailwind";
 
-export function PartLanguages({ t }: { t: CvTranslation }) {
+export function PartLanguages({ data }: { data: CvDocument["languages"] }) {
   return (
     <Section>
-      <SectionTitle>{t.languages.title}</SectionTitle>
+      <SectionTitle>{data.title}</SectionTitle>
       <View style={tw("gap-2")}>
-        {t.languages.list.map(({ language, capacity }) => (
+        {data.items.map(({ language, capacity }) => (
           <LanguageCard
             key={language}
             language={language}

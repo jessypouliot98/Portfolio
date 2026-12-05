@@ -1,0 +1,37 @@
+{
+  "name": "cv-studio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "migrate": "node --env-file-if-exists=.env.local migrate.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "check:types": "tsc --noEmit",
+    "check:lint": "eslint \"**/*.{ts,tsx}\"",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "db:generate": "drizzle-kit generate",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@react-pdf/renderer": "^4.1.6",
+    "@repo/cv": "*",
+    "cheerio": "^1",
+    "drizzle-orm": "^0.44.7",
+    "ipaddr.js": "^2",
+    "next": "15.5.9",
+    "postgres": "^3",
+    "react": "^19",
+    "react-dom": "^19",
+    "yaml": "^2",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@repo/config-eslint": "*",
+    "@types/react": "^19",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4",
+    "typescript": "*"
+  }
+}
