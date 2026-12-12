@@ -43,3 +43,12 @@ Then Apps → Discover Apps → Custom App → Install via YAML, paste `apps/cv-
 - `/healthz` is the only unauthenticated route and returns `ok`.
 - Back up `DATA_DIR/postgres` (or `pg_dump`) and your `context.yaml`.
 - Editing `context.yaml` takes effect on the next request; no restart needed.
+
+## From a listing to a PDF
+
+1. Paste 40–30,000 characters or import a public HTTPS URL. LinkedIn accepts `/jobs/view/<id>`, title slugs ending in the ID, and `/jobs/collections/…` or `/jobs/search/…` with `currentJobId=<id>`. Locale hosts such as `ca.linkedin.com` work. A short `lnkd.in` link must redirect directly to a supported LinkedIn job URL.
+2. Check the title, company, location and requirements. Long imports stop at 30,000 characters. If the listing is blocked, expired or requires sign-in, paste the text instead. Failed imports leave existing text in place. No LinkedIn account or cookies are needed.
+3. Generate the draft. Keep the run URL to revisit it. Compare each line with its cited facts and check unmatched requirements against the original posting. Save edits before switching layouts or approving. Regeneration replaces saved edits after confirmation.
+4. Inspect the saved PDF. Fix layout warnings or explicitly override them. Approval locks the saved version and exposes the download link. If another tab changed the run, copy any unsaved edits before reloading.
+
+The app needs outbound HTTPS to Gemini. URL import also needs DNS and HTTPS access to the listing host, including `www.linkedin.com` for guest postings and `lnkd.in` for short links. Pasting skips listing requests.

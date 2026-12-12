@@ -1,5 +1,7 @@
 # Private job-specific CV builder
 
+This is the original design proposal. See [decisions](decisions.md) for the implemented single-owner Studio and [self-hosting](self-hosting.md) for the Docker deployment and review workflow. The current app runs generation in a server action, stores one run in Postgres and streams PDFs on demand.
+
 ## Starting point
 
 The root package.json defines npm workspaces for apps/* and packages/* and runs Turbo. Keep the Next.js portfolio in apps/website. Add apps/cv-studio as a second Next.js app with a separate Vercel project, identity settings and secrets. Vercel is evidenced by the deployment history (ab12092, PDF fonts). Production settings need confirmation in the hosting account.
