@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 export default function ReviewError({ reset }: { reset: () => void }) {
   return (
     <main>
@@ -8,7 +9,7 @@ export default function ReviewError({ reset }: { reset: () => void }) {
         approvals may require the original context.
       </p>
       <button onClick={reset}>Try again</button>{" "}
-      <a href="/">Return to import</a>
+      <Link href="/">Return to import</Link>
     </main>
   );
 }

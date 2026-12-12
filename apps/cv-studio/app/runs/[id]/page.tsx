@@ -1,3 +1,4 @@
+import Link from "next/link";
 import "./review.css";
 import { layouts, chooseLayout, registry } from "@repo/cv/blocks";
 import { EditableItem, fieldName } from "./editable-item";
@@ -145,7 +146,7 @@ export default async function ReviewPage({
   ));
   return (
     <main className="cv-review">
-      <a href="/">Tailor another CV</a>
+      <Link href="/">Tailor another CV</Link>
       <h1>
         {draft.role} · {draft.company}
       </h1>
