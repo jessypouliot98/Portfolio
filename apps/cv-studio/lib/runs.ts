@@ -6,6 +6,7 @@ import {db} from "./db/client";
 import {runs, type ApprovalSnapshot, type Run} from "./db/schema";
 
 export type {Run};
+export class RevisionConflict extends Error {}
 
 const layoutColumns = (draft: Draft) => ({
   layoutId: draft.selection?.layoutId ?? "classic",
@@ -75,5 +76,5 @@ export async function revise(run: Run, draft: Draft, approval?: Context, regener
     eq(runs.draftJson, sql`${JSON.stringify(run.draftJson)}::jsonb`),
     eq(runs.status, "draft"),
   )).returning({id: runs.id});
-  if (!rows.length) throw Error("Run changed. Reload before continuing.");
+  if (!rows.length) throw new RevisionConflict();
 }
