@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { importPosting } from "../lib/posting";
+import { importPosting, LinkedInUnavailable } from "../lib/posting";
 import { loadContext } from "../lib/context";
 import { generate, GeminiUnavailable } from "../lib/draft";
 import { layoutIssues } from "../lib/pdf";
@@ -14,7 +14,8 @@ async function importUrl(url: string) {
   try {
     const text = await importPosting(url);
     if (text.length >= 40) return { text, error: "" };
-  } catch {
+  } catch (error) {
+    if (error instanceof LinkedInUnavailable) return {text:"",error:error.message};
     // Keep the editable text available even when the host refuses access.
   }
   return { text: "", error: "Could not read this public HTTPS listing. Paste the posting below." };
