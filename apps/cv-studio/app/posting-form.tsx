@@ -1,11 +1,44 @@
 "use client";
-import { useActionState } from "react";
-type State={url:string;text:string;error:string};
-export function ImportForm({importUrl,submit}:{importUrl:(s:State,f:FormData)=>Promise<State>;submit:(f:FormData)=>Promise<void>}) {
-  const [state,action,pending]=useActionState(importUrl,{url:"",text:"",error:""});
-  return <><form action={action}><label>Optional posting URL <input name="url" type="url" required/></label>
-    <button disabled={pending}>Import text</button></form><p role="status">{state.error}</p>
-    <form action={submit}><input type="hidden" name="url" value={state.url}/>
-    <label>Job posting<textarea key={state.text} name="posting" defaultValue={state.text} required minLength={40} maxLength={30000} rows={16} style={{width:"100%"}}/></label>
-    <button>Generate CV</button></form></>;
+import { useActionState, useState } from "react";
+
+type Props = {
+  importUrl: (url: string) => Promise<{text: string; error: string}>;
+  submit: (previous: string, form: FormData) => Promise<string>;
+};
+
+export function ImportForm({importUrl, submit}: Props) {
+  const [url, setUrl] = useState("");
+  const [posting, setPosting] = useState("");
+  const [source, setSource] = useState("");
+  const [message, importAction, importing] = useActionState(async () => {
+    const result = await importUrl(url.trim());
+    if (result.error) return result.error;
+    setSource(url.trim());
+    setPosting(result.text);
+    return "Imported. Check the title, company and description below.";
+  }, "");
+  const [error, generateAction, generating] = useActionState(submit, "");
+  const busy = importing || generating;
+  return <>
+    <form action={importAction}>
+      <label>Posting URL (optional)
+        <input type="url" required placeholder="https://" value={url} onChange={e=>setUrl(e.target.value)} disabled={busy}/>
+      </label>
+      <button disabled={busy}>{importing ? "Importing…" : posting ? "Replace text from URL" : "Import text"}</button>
+    </form>
+    <p role="status">{importing ? "Reading the public listing…" : message}</p>
+    <form action={generateAction}>
+      <input type="hidden" name="url" value={source}/>
+      <label>Job posting
+        <textarea name="posting" required minLength={40} maxLength={30000} rows={16}
+          value={posting} readOnly={busy} onChange={e=>{
+            setPosting(e.target.value);
+            if (!e.target.value.trim()) setSource("");
+          }}/>
+      </label>
+      <small>{posting.trim().length.toLocaleString("en-US")} / 30,000 characters · Minimum 40</small>
+      <p role="status">{generating ? "Writing the draft and checking the PDF layout. This can take a few minutes." : error}</p>
+      <button disabled={busy || posting.trim().length < 40}>{generating ? "Generating…" : "Generate CV for review"}</button>
+    </form>
+  </>;
 }
