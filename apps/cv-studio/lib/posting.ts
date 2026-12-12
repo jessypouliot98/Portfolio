@@ -123,3 +123,19 @@ export async function importPosting(
   }
   throw new LinkedInUnavailable();
 }
+
+// Failed imports may still have a pasted posting. Never persist URL credentials.
+export function postingSource(source: string) {
+  try {
+    const url = new URL(source);
+    checkUrl(url);
+    url.hash = "";
+    if (isLinkedIn(url)) {
+      const id = guestUrl(url).pathname.split("/").at(-1);
+      return "https://www.linkedin.com/jobs/view/" + id;
+    }
+    return url.href;
+  } catch {
+    return "";
+  }
+}

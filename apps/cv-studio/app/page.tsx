@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { importPosting, LinkedInUnavailable } from "../lib/posting";
+import { importPosting, LinkedInUnavailable, postingSource } from "../lib/posting";
 import { loadContext } from "../lib/context";
 import { generate, GeminiUnavailable } from "../lib/draft";
 import { layoutIssues } from "../lib/pdf";
@@ -40,7 +40,7 @@ async function submit(_previous: string, form: FormData) {
     );
     id = await createRun(
       posting,
-      String(form.get("url") ?? ""),
+      postingSource(String(form.get("url") ?? "")),
       context.hash,
       draft,
     );

@@ -53,7 +53,7 @@ void test("redirect from public IPv6 address is rejected", async () => {
 
 import { readFileSync } from "node:fs";
 import { Readable } from "node:stream";
-import { LinkedInUnavailable } from "../lib/posting";
+import { LinkedInUnavailable, postingSource } from "../lib/posting";
 
 function listing(fixture: string, location?: string, status = 200) {
   const html = readFileSync(
@@ -149,4 +149,9 @@ void test("LinkedIn blocks, sign-in pages and missing IDs prompt for paste", asy
     LinkedInUnavailable,
   );
   assert.deepEqual(mock.calls, []);
+});
+
+void test("pasted fallback drops credentialed links and LinkedIn tracking parameters", () => {
+  assert.equal(postingSource("https://user@example.org/job"), "");
+  assert.equal(postingSource("https://ca.linkedin.com/jobs/search/?currentJobId=123456&tracking=x"), "https://www.linkedin.com/jobs/view/123456");
 });
