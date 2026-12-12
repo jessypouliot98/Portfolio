@@ -34,7 +34,7 @@ export function validateDraft(input:unknown, context:Context, posting:string) {
     if (!record) throw Error("Unknown record or wrong block");
     for (const line of item.lines) {
       const evidence=line.factIds.map(id=>{
-        const fact=context.facts.find(f=>f.id===id && f.parent===record.id);
+        const fact=context.facts.find(f=>f.publishable && f.id===id && f.parent===record.id);
         if (!fact) throw Error("Unknown evidence or wrong owner");
         return fact.text;
       }).join(" ");
@@ -90,11 +90,14 @@ async function callGemini(payload: unknown): Promise<unknown> {
       generationConfig: {responseMimeType: "application/json", responseJsonSchema: responseJsonSchema(), maxOutputTokens: 8192},
     }),
   });
-  let response = await request();
+  const send = () => request().catch(() => {
+    throw new GeminiUnavailable("Could not reach Gemini. Check connectivity and try again.");
+  });
+  let response = await send();
   // One delayed retry for transient server errors; quota (429) and client errors fail immediately.
   if (response.status >= 500) {
     await new Promise(resolve => setTimeout(resolve, Number(process.env.GEMINI_RETRY_DELAY_MS ?? 2000)));
-    response = await request();
+    response = await send();
   }
   if (!response.ok) throw new GeminiUnavailable(`Gemini request failed with status ${response.status}`);
   const result = await response.json() as GeminiResult;
@@ -111,12 +114,13 @@ async function callGemini(payload: unknown): Promise<unknown> {
 }
 
 export async function generate(context:Context, posting:string, checkLayout:(draft:Draft)=>Promise<string[]>) {
-  const records = context.records.filter(record => context.facts.some(fact => fact.parent === record.id));
+  const facts = context.facts.filter(fact => fact.publishable);
+  const records = context.records.filter(record => facts.some(fact => fact.parent === record.id));
   let feedback = "";
   for (let attempt = 0; attempt < 2; attempt++) {
     let draft: Draft;
     try {
-      const output = await callGemini({posting, records, facts: context.facts, voice: context.voice, feedback});
+      const output = await callGemini({posting, records, facts, voice: context.voice, feedback});
       const data=z.object({selection:z.unknown().optional()}).passthrough().parse(output);
       const {selection,...content}=data;
       draft=validateDraft(content,context,posting).draft;
@@ -124,7 +128,8 @@ export async function generate(context:Context, posting:string, checkLayout:(dra
       draft.fellBack=!validSelection(selection,kinds);
       draft.selection=draft.fellBack ? chooseLayout(kinds,"classic","Default layout used because placement was invalid.") : selectionSchema.parse(selection);
     } catch (error) {
-      if (attempt === 1 || error instanceof GeminiUnavailable) throw error;
+      if (error instanceof GeminiUnavailable) throw error;
+      if (attempt === 1) throw Error("Gemini returned an invalid draft");
       feedback = error instanceof GeminiOutputError ? error.message : "Verify the output format, citations and verbatim quotes.";
       continue;
     }

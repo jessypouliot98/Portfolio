@@ -83,3 +83,19 @@ void test("a truncated answer is retried with truncation feedback",async t=>{
   assert.equal(bodies.length,2);
   assert.match(bodies[1],/cut off/);
 });
+
+void test("transport failures stop immediately and private records stay local", async t => {
+  const context = parseContext(readFileSync(new URL("../context.example.yaml", import.meta.url), "utf8"));
+  context.records.push({...context.records[0], id:"hidden", label:"Private employer"});
+  context.facts.push({id:"secret", parent:"hidden", text:"Private note", publishable:false});
+  process.env.GEMINI_API_KEY = "mock";
+  process.env.GEMINI_MODEL = "mock";
+  const bodies: string[] = [];
+  t.mock.method(globalThis, "fetch", (_url:string, init:RequestInit) => {
+    bodies.push(String(init.body));
+    return Promise.reject(Error("offline"));
+  });
+  await assert.rejects(generate(context, "Developer", async () => []), /Could not reach Gemini/);
+  assert.equal(bodies.length, 1);
+  assert.doesNotMatch(bodies[0], /Private employer|Private note|riley@example/);
+});
