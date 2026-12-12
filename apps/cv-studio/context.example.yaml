@@ -1,0 +1,7 @@
+schemaVersion: 1
+identity: {name: Riley Example, contact: riley@example.invalid}
+voice: Use plain language.
+records:
+  - {id: role-a, kind: experience, label: Developer, company: Fictional Workshop, dates: 2022–2024}
+facts:
+  - {id: role-a.docs, parent: role-a, text: Wrote setup documentation for new contributors., publishable: true}

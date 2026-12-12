@@ -1,0 +1,47 @@
+body {
+  margin: 2rem auto;
+  padding: 0 1rem;
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  color: #172539;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #8a98a6;
+  border-radius: 0.4rem;
+}
+textarea,
+input[type="url"] {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.4rem 0;
+}
+button {
+  cursor: pointer;
+  background: #164e63;
+  color: white;
+  border-color: transparent;
+  margin: 0.4rem 0.4rem 0.4rem 0;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+a {
+  color: #10566e;
+}
+[role="alert"] {
+  color: #982d17;
+}
+fieldset {
+  min-width: 0;
+}
+main {
+  overflow-wrap: anywhere;
+}
