@@ -1,7 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { EventEmitter } from "node:events";
-import { importPosting } from "../lib/posting";
+import { readFileSync } from "node:fs";
+import { Readable } from "node:stream";
+import {
+  importPosting,
+  LinkedInUnavailable,
+  postingSource,
+} from "../lib/posting";
 
 void test("mixed DNS and private IPv6 answers stop before HTTPS", async () => {
   for (const answers of [
@@ -50,10 +56,6 @@ void test("redirect from public IPv6 address is rejected", async () => {
   );
   assert.equal(calls, 1);
 });
-
-import { readFileSync } from "node:fs";
-import { Readable } from "node:stream";
-import { LinkedInUnavailable, postingSource } from "../lib/posting";
 
 function listing(fixture: string, location?: string, status = 200) {
   const html = readFileSync(
@@ -153,5 +155,10 @@ void test("LinkedIn blocks, sign-in pages and missing IDs prompt for paste", asy
 
 void test("pasted fallback drops credentialed links and LinkedIn tracking parameters", () => {
   assert.equal(postingSource("https://user@example.org/job"), "");
-  assert.equal(postingSource("https://ca.linkedin.com/jobs/search/?currentJobId=123456&tracking=x"), "https://www.linkedin.com/jobs/view/123456");
+  assert.equal(
+    postingSource(
+      "https://ca.linkedin.com/jobs/search/?currentJobId=123456&tracking=x",
+    ),
+    "https://www.linkedin.com/jobs/view/123456",
+  );
 });

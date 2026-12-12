@@ -23,7 +23,7 @@ function isLinkedIn(url: URL) {
   );
 }
 
-function guestUrl(url: URL) {
+function linkedInJobId(url: URL) {
   checkUrl(url);
   if (!isLinkedIn(url)) throw new LinkedInUnavailable();
   const view = /^\/jobs\/view\/(?:[^/]+-)?(\d+)\/?$/.exec(url.pathname);
@@ -33,9 +33,7 @@ function guestUrl(url: URL) {
       ? url.searchParams.get("currentJobId")
       : null);
   if (!id || !/^[1-9]\d{0,19}$/.test(id)) throw new LinkedInUnavailable();
-  return new URL(
-    "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/" + id,
-  );
+  return id;
 }
 
 // Pin each connection to a verified address. Only the shortener may return a
@@ -116,7 +114,11 @@ export async function importPosting(
   try {
     const target =
       url.hostname === "lnkd.in" ? new URL(await read(url), url) : url;
-    const text = extractPosting(await read(guestUrl(target)), true);
+    const guest = new URL(
+      "https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/" +
+        linkedInJobId(target),
+    );
+    const text = extractPosting(await read(guest), true);
     if (text.length >= 40) return text;
   } catch {
     // Never expose network details or fall through to generic page text.
@@ -131,7 +133,7 @@ export function postingSource(source: string) {
     checkUrl(url);
     url.hash = "";
     if (isLinkedIn(url)) {
-      const id = guestUrl(url).pathname.split("/").at(-1);
+      const id = linkedInJobId(url);
       return "https://www.linkedin.com/jobs/view/" + id;
     }
     return url.href;

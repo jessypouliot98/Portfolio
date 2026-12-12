@@ -1,5 +1,9 @@
 import { redirect } from "next/navigation";
-import { importPosting, LinkedInUnavailable, postingSource } from "../lib/posting";
+import {
+  importPosting,
+  LinkedInUnavailable,
+  postingSource,
+} from "../lib/posting";
 import { loadContext } from "../lib/context";
 import { generate, GeminiUnavailable } from "../lib/draft";
 import { layoutIssues } from "../lib/pdf";
